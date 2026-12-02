@@ -126,4 +126,4 @@ Listado paginado/filtrado para panel; RBAC requerido. Campos mínimos: id, to, s
 
 - [x] Roles email definidos por ADR 0003: Admin (enviar+historial+config), Especial (enviar+historial), Vendedor (denegado).
 - [x] `message` permite texto plano o HTML sanitizado server-side con allowlist segura; HTML crudo libre prohibido (ADR 0007, 2026-12-02).
-- ¿El historial incluye cuerpo del mensaje o solo metadatos por privacidad?
+- [x] Historial V1 guarda metadatos/estado, no cuerpo completo del mensaje (ADR 0008, 2026-12-02).
