@@ -2,7 +2,7 @@
 
 Base documental y estructural para desarrollar el proyecto integrado: **POS + Panel de correos + Agente IA**, gobernado por Spec-Driven Development.
 
-> Estado actual: **Fase B completada**. Backend Spring Boot con seguridad JWT, RBAC, usuarios y POS transaccional (categorías, productos, clientes, ventas y factura PDF); frontend Angular con login, shell, usuarios y módulo POS completo. Panel de correos y agente IA pendientes.
+> Estado actual: **Fase C completada**. Backend Spring Boot con seguridad JWT, RBAC, usuarios, POS transaccional (categorías, productos, clientes, ventas y factura PDF) y panel de correos con SendGrid, sanitización y auditoría; frontend Angular con POS y panel de correos integrados. Agente IA pendiente.
 
 ## Estructura
 

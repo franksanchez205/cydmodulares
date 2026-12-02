@@ -1,6 +1,6 @@
 # Spec: Email Panel — V1
 
-**Estado:** Draft para revisión humana  
+**Estado:** Implementado (Fase C)  
 **Módulo:** `email-panel`  
 **Depende de:** `platform-shell`  
 **Fuente:** `agente.md`
@@ -109,12 +109,12 @@ Listado paginado/filtrado para panel; RBAC requerido. Campos mínimos: id, to, s
 
 ## Success Criteria
 
-- [ ] Usuario autorizado puede enviar correo desde panel integrado.
-- [ ] Request inválido responde `400` con `ApiError`.
-- [ ] Error de SendGrid responde `502` sin exponer secretos.
-- [ ] Cada intento crea registro en auditoría (`EmailLog`) con estado.
-- [ ] Panel muestra historial de envíos con filtros básicos.
-- [ ] Endpoint de health responde `200`.
+- [x] Usuario autorizado puede enviar correo desde panel integrado.
+- [x] Request inválido responde `400` con `ApiError`.
+- [x] Error de SendGrid responde `502` sin exponer secretos.
+- [x] Cada intento crea registro en auditoría (`EmailLog`) con estado.
+- [x] Panel muestra historial de envíos con filtros básicos.
+- [x] Endpoint de health responde `200`.
 
 ## Out of Scope (Deferred)
 

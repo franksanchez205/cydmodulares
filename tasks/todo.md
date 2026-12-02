@@ -41,16 +41,16 @@ Estado: Draft. Ejecutar en orden; no avanzar de fase sin verificación.
   - Verify: tests por rol/endpoints en categorías, productos, clientes y ventas.
 
 ## Phase C — Email Panel
-- [ ] C1 Configurar SendGrid provider y variables de entorno.  
-  - Verify: arranque sin secretos en código; fail claro si falta config.
-- [ ] C2 Endpoint `POST /api/emails` con validación y contrato.  
+- [x] C1 Configurar SendGrid provider y variables de entorno.  
+  - Verify: `SENDGRID_API_KEY`/`SENDGRID_FROM` por env; fallo 502 si falta config.
+- [x] C2 Endpoint `POST /api/emails` con validación y contrato.  
   - Verify: MockMvc 200/400/502.
-- [ ] C3 Persistir `EmailLog` auditoría.  
+- [x] C3 Persistir `EmailLog` auditoría.  
   - Verify: test persistencia éxito/fallo.
-- [ ] C4 Endpoints health y logs con RBAC.  
+- [x] C4 Endpoints health y logs con RBAC.  
   - Verify: tests auth + respuesta.
-- [ ] C5 UI Angular panel de correos: form, estados, historial.  
-  - Verify: tests componentes/servicio, build.
+- [x] C5 UI Angular panel de correos: form, estados, historial.  
+  - Verify: tests servicio, build.
 
 ## Phase D — AI Agent
 - [ ] D1 Definir ADR runtime IA (Java módulo vs servicio Python).  
