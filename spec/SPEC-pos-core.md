@@ -119,4 +119,4 @@ Reglas: cálculos monetarios con `BigDecimal`; validaciones en servicio; DTOs re
 
 - [x] Impuesto configurable por configuración del sistema; la venta persiste el impuesto aplicado (ADR 0004, 2026-12-02).
 - [x] `detalle_ventas` normalizado en V1 (ADR 0005, 2026-12-02).
-- ¿Formato exacto de factura PDF y numeración fiscal/legal requerida?
+- [x] Factura PDF V1 interna/no fiscal electrónica, con formato base de constitución y numeración secuencial (ADR 0006, 2026-12-02). Campos fiscales DIAN/legales adicionales: Ask first.
