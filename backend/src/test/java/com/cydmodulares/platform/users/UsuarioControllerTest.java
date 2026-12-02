@@ -1,6 +1,7 @@
 package com.cydmodulares.platform.users;
 
 import com.cydmodulares.platform.auth.dto.LoginRequest;
+import com.cydmodulares.platform.pos.venta.repository.VentaRepository;
 import com.cydmodulares.platform.users.model.Perfil;
 import com.cydmodulares.platform.users.model.Usuario;
 import com.cydmodulares.platform.users.repository.UsuarioRepository;
@@ -31,12 +32,14 @@ class UsuarioControllerTest {
     @Autowired MockMvc mockMvc;
     @Autowired ObjectMapper objectMapper;
     @Autowired UsuarioRepository usuarioRepository;
+    @Autowired VentaRepository ventaRepository;
     @Autowired PasswordEncoder passwordEncoder;
 
     private Long vendedorId;
 
     @BeforeEach
     void setUp() {
+        ventaRepository.deleteAll();
         usuarioRepository.deleteAll();
         usuarioRepository.save(usuario("admin", "Admin", Perfil.ADMINISTRADOR, "Admin123*"));
         vendedorId = usuarioRepository.save(usuario("vendedor", "Vendedor", Perfil.VENDEDOR, "Vendedor123*")).getId();

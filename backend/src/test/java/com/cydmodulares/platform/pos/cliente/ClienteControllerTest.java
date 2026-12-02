@@ -3,6 +3,7 @@ package com.cydmodulares.platform.pos.cliente;
 import com.cydmodulares.platform.auth.dto.LoginRequest;
 import com.cydmodulares.platform.pos.cliente.model.Cliente;
 import com.cydmodulares.platform.pos.cliente.repository.ClienteRepository;
+import com.cydmodulares.platform.pos.venta.repository.VentaRepository;
 import com.cydmodulares.platform.users.model.Perfil;
 import com.cydmodulares.platform.users.model.Usuario;
 import com.cydmodulares.platform.users.repository.UsuarioRepository;
@@ -35,10 +36,12 @@ class ClienteControllerTest {
     @Autowired ObjectMapper objectMapper;
     @Autowired UsuarioRepository usuarioRepository;
     @Autowired ClienteRepository clienteRepository;
+    @Autowired VentaRepository ventaRepository;
     @Autowired PasswordEncoder passwordEncoder;
 
     @BeforeEach
     void setUp() {
+        ventaRepository.deleteAll();
         clienteRepository.deleteAll();
         usuarioRepository.deleteAll();
         usuarioRepository.save(usuario("admin", Perfil.ADMINISTRADOR));

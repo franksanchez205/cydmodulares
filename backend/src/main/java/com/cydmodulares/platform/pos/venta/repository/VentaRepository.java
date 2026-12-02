@@ -15,5 +15,7 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
 
     List<Venta> findByClienteIdOrderByFechaDesc(Long clienteId);
 
+    List<Venta> findAllByOrderByFechaDesc();
+
     List<Venta> findByFechaBetweenOrderByFechaDesc(LocalDateTime desde, LocalDateTime hasta);
 }

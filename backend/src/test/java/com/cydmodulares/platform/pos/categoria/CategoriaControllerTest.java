@@ -5,6 +5,7 @@ import com.cydmodulares.platform.pos.categoria.model.Categoria;
 import com.cydmodulares.platform.pos.categoria.repository.CategoriaRepository;
 import com.cydmodulares.platform.pos.producto.model.Producto;
 import com.cydmodulares.platform.pos.producto.repository.ProductoRepository;
+import com.cydmodulares.platform.pos.venta.repository.VentaRepository;
 import com.cydmodulares.platform.users.model.Perfil;
 import com.cydmodulares.platform.users.model.Usuario;
 import com.cydmodulares.platform.users.repository.UsuarioRepository;
@@ -38,10 +39,12 @@ class CategoriaControllerTest {
     @Autowired UsuarioRepository usuarioRepository;
     @Autowired CategoriaRepository categoriaRepository;
     @Autowired ProductoRepository productoRepository;
+    @Autowired VentaRepository ventaRepository;
     @Autowired PasswordEncoder passwordEncoder;
 
     @BeforeEach
     void setUp() {
+        ventaRepository.deleteAll();
         productoRepository.deleteAll();
         categoriaRepository.deleteAll();
         usuarioRepository.deleteAll();
