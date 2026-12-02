@@ -54,7 +54,8 @@ platform-shell
 ## Gate de Phase 0
 
 Aprobar antes de avanzar:
-- [ ] Las 4 capacidades y sus IDs son correctos.
-- [ ] El dominio del agente IA es el proyecto (no trámites migratorios).
-- [ ] El orden de dependencias es correcto.
-- [ ] La integración será en una misma base con límites modulares.
+- [x] Las 4 capacidades y sus IDs son correctos.
+- [x] El dominio del agente IA es el proyecto (no trámites migratorios).
+- [x] El orden de dependencias es correcto.
+- [x] La integración será en una misma base con límites modulares.
+- [x] Open questions de specs cerradas con ADR 0002-0011 (2026-12-02).
