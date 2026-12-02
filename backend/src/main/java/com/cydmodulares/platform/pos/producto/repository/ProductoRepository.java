@@ -14,6 +14,8 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
 
     boolean existsByCategoriaId(Long categoriaId);
 
+    long countByCategoriaId(Long categoriaId);
+
     List<Producto> findByCategoriaIdOrderByCodigoAsc(Long categoriaId);
 
     Optional<Producto> findTopByCategoriaIdAndCodigoStartingWithOrderByCodigoDesc(Long categoriaId, String prefijo);
