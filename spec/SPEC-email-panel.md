@@ -9,7 +9,7 @@
 
 Integrar un panel de correos dentro de la misma base del proyecto para enviar correos vía SendGrid, consultar historial/auditoría y exponer estado operativo, usando la autenticación y convenciones de la plataforma.
 
-**Usuarios:** roles autorizados por RBAC (por definir; default sugerido: Administrador y Especial).
+**Usuarios:** roles autorizados por RBAC (ADR 0003): Administrador (enviar + historial + config), Especial (enviar + historial); Vendedor denegado.
 
 **Éxito:** un usuario autorizado puede enviar un correo, ver resultado, y el sistema registra auditoría.
 
@@ -124,6 +124,6 @@ Listado paginado/filtrado para panel; RBAC requerido. Campos mínimos: id, to, s
 
 ## Open Questions
 
-- ¿Qué roles pueden enviar correos y cuáles solo ver historial?
+- [x] Roles email definidos por ADR 0003: Admin (enviar+historial+config), Especial (enviar+historial), Vendedor (denegado).
 - ¿Se permite HTML crudo en `message` o se sanitiza/usa plantillas seguras?
 - ¿El historial incluye cuerpo del mensaje o solo metadatos por privacidad?

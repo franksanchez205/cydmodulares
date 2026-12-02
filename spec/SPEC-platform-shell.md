@@ -106,7 +106,21 @@ Convenciones: DTOs Java records, sin entidades JPA en respuestas, `@Transactiona
 - MFA — V2.
 - Multi-tenant — V2.
 
+## RBAC Unificado (ADR 0003)
+
+| Recurso | Administrador | Especial | Vendedor |
+|---|---|---|---|
+| `POST /api/auth/login` | Público | Público | Público |
+| `/api/usuarios/**` | CRUD + activar/desactivar | Denegado | Denegado |
+| `/api/categorias/**` | CRUD | Crear/Leer/Editar (sin eliminar) | Solo lectura |
+| `/api/productos/**` | CRUD | CRUD | Solo lectura |
+| `/api/clientes/**` | CRUD | Denegado | Crear/Leer/Editar (sin eliminar) |
+| `/api/ventas/**` | CRUD + factura | Denegado | Crear/Leer + factura |
+| `/api/reportes/**` | Completo + exportación | Denegado | Denegado |
+| `/api/emails/**` | Enviar + historial + config | Enviar + historial | Denegado |
+| `/api/ai/chat/**` | Usar + config/auditoría | Usar | Usar (solo datos permitidos por su RBAC) |
+
 ## Open Questions
 
 - [x] Despliegue: frontend y backend separados (ADR 0002, 2026-12-02).
-- ¿Se mantiene la matriz RBAC exacta de `constitucion.md` para los nuevos módulos email/IA?
+- [x] RBAC extendido para email/IA definido (ADR 0003, 2026-12-02).

@@ -9,7 +9,7 @@
 
 Integrar un agente IA dentro de la misma base del proyecto para responder preguntas y asistir en tareas sobre el funcionamiento, documentación y datos operativos permitidos del proyecto CYD Modulares (POS, panel de correos, plataforma).
 
-**Usuarios:** usuarios autenticados según rol; desarrolladores/administradores para configuración de proveedor.
+**Usuarios:** autenticados por rol (ADR 0003). Administrador: usar + config/auditoría; Especial: usar; Vendedor: usar, limitado a datos permitidos por su RBAC.
 
 **Éxito:** el agente responde con información útil del proyecto, usando LLM configurable y RAG con citas de fuentes del proyecto.
 
@@ -102,6 +102,7 @@ Queda fuera: trámites migratorios, normativa migratoria, dominios ajenos al pro
 
 ## Open Questions
 
+- [x] RBAC IA definido por ADR 0003: Admin (usar+config/auditoría), Especial (usar), Vendedor (usar, solo datos permitidos por RBAC).
 - ¿El agente solo lee datos o también podrá ejecutar acciones (ej. “envía factura por correo”) con confirmación?
 - ¿Qué fuentes se indexan en V1: solo `docs/spec/constitucion/agente`, o también datos POS en vivo?
 - ¿Se implementa IA en Java dentro del backend o como servicio Python separado en la misma base? (afecta estructura y tooling).
