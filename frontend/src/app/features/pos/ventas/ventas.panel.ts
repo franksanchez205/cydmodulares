@@ -181,6 +181,20 @@ export class VentasPanel {
     });
   }
 
+  descargarFactura(venta: Venta): void {
+    this.ventasService.factura(venta.id).subscribe({
+      next: (archivo) => {
+        const url = URL.createObjectURL(archivo);
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = `factura-${venta.codigo}.pdf`;
+        enlace.click();
+        URL.revokeObjectURL(url);
+      },
+      error: (respuesta) => this.error.set(mensajeDeError(respuesta)),
+    });
+  }
+
   anular(venta: Venta): void {
     if (!confirm(`¿Anular la venta #${venta.codigo}? Se revertirá el stock y las compras del cliente.`)) {
       return;

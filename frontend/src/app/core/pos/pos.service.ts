@@ -97,4 +97,8 @@ export class VentasService {
   anular(id: number): Observable<Venta> {
     return this.http.post<Venta>(`${this.baseUrl}/${id}/anular`, {});
   }
+
+  factura(id: number): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${id}/factura`, { responseType: 'blob' });
+  }
 }
