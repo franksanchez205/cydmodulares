@@ -26,14 +26,7 @@ export const routes: Routes = [
       {
         path: 'correos',
         canActivate: [roleGuard(['ADMINISTRADOR', 'ESPECIAL'])],
-        data: {
-          numero: '03',
-          titulo: 'Panel de correos',
-          descripcion:
-            'Envío desde plantillas seguras, historial de entregas y estado por destinatario.',
-        },
-        loadComponent: () =>
-          import('./features/proximamente/proximamente.page').then((m) => m.ProximamentePage),
+        loadComponent: () => import('./features/email/email.page').then((m) => m.EmailPage),
       },
       {
         path: 'agente',

@@ -1,0 +1,154 @@
+<section class="correos">
+  <header class="correos-cabecera">
+    <div>
+      <p class="eyebrow">Módulo 03</p>
+      <h1>Panel de correos</h1>
+      <p>
+        Envía mensajes desde la cuenta verificada del taller y revisa cada intento. El contenido HTML
+        se sanea en el servidor antes de salir hacia SendGrid.
+      </p>
+    </div>
+    <span
+      class="tag estado"
+      [class.estado-ok]="estadoServicio() === 'ok'"
+      [class.estado-error]="estadoServicio() === 'error'"
+    >
+      {{ estadoEtiqueta() }}
+    </span>
+  </header>
+
+  @if (error(); as mensaje) {
+    <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+  }
+  @if (aviso(); as mensaje) {
+    <p class="aviso" role="status">{{ mensaje }}</p>
+  }
+
+  <div class="correos-cuerpo">
+    <section class="tarjeta compositor" aria-labelledby="titulo-compositor">
+      <h2 id="titulo-compositor">Nuevo correo</h2>
+      <p class="nota">Todos los campos son obligatorios. Máximo 200 caracteres en el asunto.</p>
+
+      <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+        <div>
+          <label for="correo-destinatario">Correo del destinatario</label>
+          <input
+            id="correo-destinatario"
+            type="email"
+            formControlName="to"
+            autocomplete="off"
+            placeholder="cliente@example.com"
+          />
+          @if (formulario.controls.to.touched && formulario.controls.to.invalid) {
+            <p class="campo-error">Ingresa un correo válido.</p>
+          }
+        </div>
+
+        <div>
+          <label for="correo-nombre">Nombre del destinatario</label>
+          <input id="correo-nombre" type="text" formControlName="toName" autocomplete="off" />
+          @if (formulario.controls.toName.touched && formulario.controls.toName.invalid) {
+            <p class="campo-error">El nombre es obligatorio.</p>
+          }
+        </div>
+
+        <div>
+          <label for="correo-asunto">Asunto</label>
+          <input
+            id="correo-asunto"
+            type="text"
+            formControlName="subject"
+            maxlength="200"
+            autocomplete="off"
+          />
+          @if (formulario.controls.subject.touched && formulario.controls.subject.invalid) {
+            <p class="campo-error">El asunto es obligatorio (máx. 200 caracteres).</p>
+          }
+        </div>
+
+        <div>
+          <label for="correo-mensaje">Mensaje</label>
+          <textarea
+            id="correo-mensaje"
+            rows="9"
+            formControlName="message"
+            maxlength="50000"
+          ></textarea>
+          <p class="campo-ayuda">
+            Texto plano o HTML básico (párrafos, negrita, listas y enlaces). Se elimina cualquier
+            etiqueta no permitida.
+          </p>
+          @if (formulario.controls.message.touched && formulario.controls.message.invalid) {
+            <p class="campo-error">El mensaje es obligatorio.</p>
+          }
+        </div>
+
+        <button class="btn btn-primary enviar" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando…' : 'Enviar correo' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="tarjeta historial" aria-labelledby="titulo-historial">
+      <div class="historial-cabecera">
+        <div>
+          <h2 id="titulo-historial">Historial de envíos</h2>
+          <p class="nota">Se conservan los metadatos y el estado, no el cuerpo del mensaje.</p>
+        </div>
+        <div class="buscador">
+          <label class="sr-only" for="filtro-historial">Buscar en el historial</label>
+          <input
+            id="filtro-historial"
+            type="search"
+            placeholder="Buscar destinatario, asunto o estado"
+            [value]="filtro()"
+            (input)="filtro.set($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      @if (cargandoHistorial()) {
+        <p class="vacio" role="status">Cargando historial…</p>
+      } @else if (filtrado().length === 0) {
+        <p class="vacio">No hay envíos registrados.</p>
+      } @else {
+        <div class="tabla-envoltura">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Destinatario</th>
+                <th scope="col">Asunto</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Enviado por</th>
+                <th scope="col">Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (log of filtrado(); track log.id) {
+                <tr>
+                  <td>
+                    <strong>{{ log.toName }}</strong>
+                    <span class="destinatario mono">{{ log.to }}</span>
+                  </td>
+                  <td>
+                    {{ log.subject }}
+                    @if (log.error; as detalle) {
+                      <span class="error-detalle">{{ detalle }}</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="tag" [class.tag-ok]="log.status === 'ENVIADO'" [class.tag-off]="log.status === 'FALLIDO'">
+                      {{ log.status }}
+                    </span>
+                  </td>
+                  <td class="mono">{{ log.createdBy }}</td>
+                  <td class="mono">{{ log.createdAt | date: 'short' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</section>

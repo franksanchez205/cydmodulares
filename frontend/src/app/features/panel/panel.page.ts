@@ -53,7 +53,7 @@ export class PanelPage {
       titulo: 'Panel de correos',
       descripcion: 'Envío de correos con historial y estado de entrega.',
       ruta: '/correos',
-      disponible: false,
+      disponible: true,
     },
     {
       numero: '03',
@@ -72,6 +72,15 @@ export class PanelPage {
   ];
 
   readonly accesosVisibles = computed(() =>
-    this.accesos.filter((acceso) => acceso.ruta !== '/usuarios' || this.auth.esAdministrador()),
+    this.accesos.filter((acceso) => {
+      if (acceso.ruta === '/usuarios') {
+        return this.auth.esAdministrador();
+      }
+      if (acceso.ruta === '/correos') {
+        const perfil = this.auth.perfil();
+        return perfil === 'ADMINISTRADOR' || perfil === 'ESPECIAL';
+      }
+      return true;
+    }),
   );
 }
