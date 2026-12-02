@@ -13,6 +13,7 @@ Integrar en una misma base de proyecto: **POS CYD Modulares + Panel de correos +
 3. Se busca una base integrada (monorepo/monolito modular), no tres sistemas desplegados sin relación.
 4. Stack objetivo: Java 17 + Spring Boot 3.2.x + Maven + MySQL + JWT para backend; Angular para frontend; SendGrid para correo; proveedor LLM configurable (OpenAI/Anthropic) para IA.
 5. No hay código existente en este workspace; esta estructura es la base para iniciar desarrollo.
+6. Frontend y backend se despliegan separados; CORS controlado por entorno (ADR 0002).
 
 > Corregir estos supuestos antes de aprobar el mapa.
 

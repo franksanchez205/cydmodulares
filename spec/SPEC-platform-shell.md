@@ -39,19 +39,22 @@ npm start
 ## Project Structure
 
 ```text
-backend/src/main/java/com/cydmodulares/platform/
-  PlatformApplication.java
-  shared/security/      # SecurityConfig, JwtService, JwtAuthFilter, UserDetails
-  shared/error/         # ApiError, GlobalExceptionHandler
-  shared/config/        # CORS dev, env config
-  auth/                 # login, perfil actual
-  users/                # CRUD usuarios admin
-frontend/src/app/
-  core/                 # auth, guards, interceptors, layout
-  shared/               # componentes UI comunes
-  pos/
-  email-panel/
-  ai-agent/
+backend/                                # Spring Boot API (deploy independiente)
+  src/main/java/com/cydmodulares/platform/
+    PlatformApplication.java
+    shared/security/      # SecurityConfig, JwtService, JwtAuthFilter, UserDetails
+    shared/error/         # ApiError, GlobalExceptionHandler
+    shared/config/        # CORS por entorno, env config
+    auth/                 # login, perfil actual
+    users/                # CRUD usuarios admin
+frontend/                               # Angular SPA (deploy independiente)
+  src/app/
+    core/                 # auth, guards, interceptors, layout
+    shared/               # componentes UI comunes
+    pos/
+    email-panel/
+    ai-agent/
+  src/environments/       # apiBaseUrl por entorno
 ```
 
 ## Code Style
@@ -84,9 +87,9 @@ Convenciones: DTOs Java records, sin entidades JPA en respuestas, `@Transactiona
 
 ## Boundaries
 
-- **Always:** validar entrada, usar BCrypt, JWT stateless, `ApiError` homogéneo, secretos por env vars, `mvn test` verde.
-- **Ask first:** agregar dependencias, cambiar esquema auth, cambiar estrategia de sesiones/tokens, modificar matriz RBAC.
-- **Never:** exponer `password`, versionar secretos, desactivar seguridad para “probar rápido”, exponer entidades JPA.
+- **Always:** validar entrada, usar BCrypt, JWT stateless, `ApiError` homogéneo, secretos por env vars, `mvn test` verde, CORS en lista blanca por entorno.
+- **Ask first:** agregar dependencias, cambiar esquema auth, cambiar estrategia de sesiones/tokens, modificar matriz RBAC, agregar orígenes CORS.
+- **Never:** exponer `password`, versionar secretos, desactivar seguridad para “probar rápido”, exponer entidades JPA, usar CORS `*` con credenciales.
 
 ## Success Criteria
 
@@ -105,5 +108,5 @@ Convenciones: DTOs Java records, sin entidades JPA en respuestas, `@Transactiona
 
 ## Open Questions
 
-- ¿El frontend se servirá embebido por Spring Boot en prod o desplegado separado con CORS controlado?
+- [x] Despliegue: frontend y backend separados (ADR 0002, 2026-12-02).
 - ¿Se mantiene la matriz RBAC exacta de `constitucion.md` para los nuevos módulos email/IA?

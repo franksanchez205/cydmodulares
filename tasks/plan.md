@@ -11,7 +11,7 @@ Entregar una base integrada con shell de plataforma, POS core, panel de correos 
 
 | Decisión | Opciones | Impacto | Recomendación inicial |
 |---|---|---|---|
-| Estrategia frontend en prod | Embebido en Spring Boot / separado | CORS, deploy, DX | Embebido para simplificar V1 |
+| Estrategia frontend en prod | Embebido en Spring Boot / separado | CORS, deploy, DX | **Decidido: separados** (ADR 0002) |
 | Esquema ventas | JSON actual / `detalle_ventas` normalizado | integridad, reportes | Normalizar en V1 si costo controlado |
 | Librería PDF | OpenPDF/otra | licencias, implementación | ADR antes de implementar |
 | IA runtime | Java dentro backend / servicio Python | complejidad, velocidad | Java módulo simple o Python aislado por ADR; no mezclar sin contrato |
