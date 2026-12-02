@@ -1,0 +1,150 @@
+<section class="panel-pos">
+  <header class="panel-cabecera">
+    <div>
+      <p class="eyebrow">POS · Clientes</p>
+      <h2>Clientes</h2>
+      <p>Datos obligatorios para asociar cada venta y construir el historial comercial.</p>
+    </div>
+    @if (puedeEscribir()) {
+      <button class="btn btn-primary" type="button" (click)="abrirCreacion()">Nuevo cliente</button>
+    }
+  </header>
+
+  @if (error(); as mensaje) {
+    <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+  }
+  @if (aviso(); as mensaje) {
+    <p class="aviso" role="status">{{ mensaje }}</p>
+  }
+
+  @if (formVisible() && puedeEscribir()) {
+    <section class="tarjeta editor" aria-labelledby="titulo-editor-cliente">
+      <h3 id="titulo-editor-cliente" class="sr-only">
+        {{ editando() ? 'Editar cliente' : 'Nuevo cliente' }}
+      </h3>
+      <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+        <div>
+          <label for="cliente-nombre">Nombre completo</label>
+          <input id="cliente-nombre" type="text" formControlName="nombre" autocomplete="off" />
+          @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+            <p class="campo-error">El nombre es obligatorio.</p>
+          }
+        </div>
+
+        <div>
+          <label for="cliente-documento">Documento</label>
+          <input id="cliente-documento" type="text" formControlName="documento" autocomplete="off" />
+          @if (formulario.controls.documento.touched && formulario.controls.documento.invalid) {
+            <p class="campo-error">El documento es obligatorio y único.</p>
+          }
+        </div>
+
+        <div>
+          <label for="cliente-email">Correo</label>
+          <input id="cliente-email" type="email" formControlName="email" autocomplete="off" />
+          @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+            <p class="campo-error">Ingresa un correo válido.</p>
+          }
+        </div>
+
+        <div>
+          <label for="cliente-telefono">Teléfono</label>
+          <input id="cliente-telefono" type="tel" formControlName="telefono" autocomplete="off" />
+          @if (formulario.controls.telefono.touched && formulario.controls.telefono.invalid) {
+            <p class="campo-error">El teléfono es obligatorio.</p>
+          }
+        </div>
+
+        <div>
+          <label for="cliente-direccion">Dirección</label>
+          <input id="cliente-direccion" type="text" formControlName="direccion" autocomplete="off" />
+          @if (formulario.controls.direccion.touched && formulario.controls.direccion.invalid) {
+            <p class="campo-error">La dirección es obligatoria.</p>
+          }
+        </div>
+
+        <div>
+          <label for="cliente-nacimiento">Fecha de nacimiento</label>
+          <input id="cliente-nacimiento" type="date" formControlName="fechaNacimiento" />
+          @if (formulario.controls.fechaNacimiento.touched && formulario.controls.fechaNacimiento.invalid) {
+            <p class="campo-error">La fecha de nacimiento es obligatoria.</p>
+          }
+        </div>
+
+        <div class="editor-acciones">
+          <button class="btn btn-secondary" type="button" (click)="cerrar()">Cancelar</button>
+          <button class="btn btn-primary" type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Crear cliente' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="tarjeta listado" aria-labelledby="titulo-lista-clientes">
+    <div class="listado-cabecera">
+      <h3 id="titulo-lista-clientes">Directorio</h3>
+      <div class="buscador">
+        <label class="sr-only" for="filtro-clientes">Buscar cliente</label>
+        <input
+          id="filtro-clientes"
+          type="search"
+          placeholder="Buscar por nombre, documento o correo"
+          [value]="filtro()"
+          (input)="filtro.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    @if (cargando()) {
+      <p class="vacio" role="status">Cargando clientes…</p>
+    } @else if (filtrados().length === 0) {
+      <p class="vacio">No hay clientes registrados.</p>
+    } @else {
+      <div class="tabla-envoltura">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Cliente</th>
+              <th scope="col">Documento</th>
+              <th scope="col">Contacto</th>
+              <th scope="col" class="num">Compras</th>
+              <th scope="col">Última compra</th>
+              <th scope="col"><span class="sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cliente of filtrados(); track cliente.id) {
+              <tr>
+                <td><strong>{{ cliente.nombre }}</strong></td>
+                <td class="mono">{{ cliente.documento }}</td>
+                <td class="contacto">
+                  <span>{{ cliente.email }}</span>
+                  <span>{{ cliente.telefono }}</span>
+                </td>
+                <td class="num mono">{{ cliente.compras }}</td>
+                <td class="mono">
+                  {{ cliente.ultimaCompra ? (cliente.ultimaCompra | date: 'short') : 'Sin compras' }}
+                </td>
+                <td>
+                  <div class="acciones">
+                    @if (puedeEscribir()) {
+                      <button class="btn btn-ghost" type="button" (click)="abrirEdicion(cliente)">
+                        Editar
+                      </button>
+                    }
+                    @if (puedeEliminar()) {
+                      <button class="btn btn-danger" type="button" (click)="eliminar(cliente)">
+                        Eliminar
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

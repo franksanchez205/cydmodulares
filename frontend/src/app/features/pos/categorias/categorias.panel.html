@@ -1,0 +1,100 @@
+<section class="panel-pos">
+  <header class="panel-cabecera">
+    <div>
+      <p class="eyebrow">POS · Catálogo</p>
+      <h2>Categorías</h2>
+      <p>Agrupan los productos y determinan el prefijo del código secuencial.</p>
+    </div>
+    @if (puedeEscribir()) {
+      <button class="btn btn-primary" type="button" (click)="abrirCreacion()">Nueva categoría</button>
+    }
+  </header>
+
+  @if (error(); as mensaje) {
+    <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+  }
+  @if (aviso(); as mensaje) {
+    <p class="aviso" role="status">{{ mensaje }}</p>
+  }
+
+  @if (formVisible() && puedeEscribir()) {
+    <section class="tarjeta editor" aria-labelledby="titulo-editor-categoria">
+      <h3 id="titulo-editor-categoria" class="sr-only">
+        {{ editando() ? 'Editar categoría' : 'Nueva categoría' }}
+      </h3>
+      <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+        <div>
+          <label for="categoria-nombre">Nombre</label>
+          <input id="categoria-nombre" type="text" formControlName="nombre" autocomplete="off" />
+          @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+            <p class="campo-error">El nombre es obligatorio (máx. 100 caracteres).</p>
+          }
+        </div>
+        <div class="editor-acciones">
+          <button class="btn btn-secondary" type="button" (click)="cerrar()">Cancelar</button>
+          <button class="btn btn-primary" type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Crear categoría' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="tarjeta listado" aria-labelledby="titulo-lista-categorias">
+    <div class="listado-cabecera">
+      <h3 id="titulo-lista-categorias">Catálogo de categorías</h3>
+      <div class="buscador">
+        <label class="sr-only" for="filtro-categorias">Buscar categoría</label>
+        <input
+          id="filtro-categorias"
+          type="search"
+          placeholder="Buscar categoría"
+          [value]="filtro()"
+          (input)="filtro.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    @if (cargando()) {
+      <p class="vacio" role="status">Cargando categorías…</p>
+    } @else if (filtradas().length === 0) {
+      <p class="vacio">No hay categorías registradas.</p>
+    } @else {
+      <div class="tabla-envoltura">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Categoría</th>
+              <th scope="col">Productos</th>
+              <th scope="col">Creada</th>
+              <th scope="col"><span class="sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (categoria of filtradas(); track categoria.id) {
+              <tr>
+                <td><strong>{{ categoria.nombre }}</strong></td>
+                <td class="mono">{{ categoria.productos }}</td>
+                <td class="mono">{{ categoria.fechaCreacion | slice: 0 : 10 }}</td>
+                <td>
+                  <div class="acciones">
+                    @if (puedeEscribir()) {
+                      <button class="btn btn-ghost" type="button" (click)="abrirEdicion(categoria)">
+                        Editar
+                      </button>
+                    }
+                    @if (puedeEliminar()) {
+                      <button class="btn btn-danger" type="button" (click)="eliminar(categoria)">
+                        Eliminar
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

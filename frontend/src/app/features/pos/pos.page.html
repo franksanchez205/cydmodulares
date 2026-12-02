@@ -1,0 +1,41 @@
+<section class="pos">
+  <header class="pos-cabecera">
+    <div>
+      <p class="eyebrow">Módulo 02</p>
+      <h1>Punto de venta</h1>
+      <p>
+        Catálogo, clientes y caja sobre la misma base de usuarios. Cada venta descuenta stock,
+        actualiza el historial del cliente y conserva su número de factura.
+      </p>
+    </div>
+  </header>
+
+  <nav class="pestanas" aria-label="Secciones del punto de venta">
+    @for (tab of tabs(); track tab.id) {
+      <button
+        type="button"
+        class="pestana"
+        [class.activa]="activo() === tab.id"
+        [attr.aria-current]="activo() === tab.id ? 'page' : null"
+        (click)="seleccionar(tab.id)"
+      >
+        {{ tab.etiqueta }}
+      </button>
+    }
+  </nav>
+
+  @switch (activo()) {
+    @case ('ventas') {
+      <app-ventas-panel />
+    }
+    @case ('productos') {
+      <app-productos-panel />
+    }
+    @case ('categorias') {
+      <app-categorias-panel />
+    }
+    @case ('clientes') {
+      <app-clientes-panel />
+    }
+  }
+</section>

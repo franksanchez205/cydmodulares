@@ -1,0 +1,190 @@
+<section class="panel-pos">
+  <header class="panel-cabecera">
+    <div>
+      <p class="eyebrow">POS · Caja</p>
+      <h2>Ventas</h2>
+      <p>Registra la venta, descuenta stock y actualiza el historial del cliente en una sola transacción.</p>
+    </div>
+    <span class="tag">IVA {{ impuestoPorcentaje }}%</span>
+  </header>
+
+  @if (error(); as mensaje) {
+    <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+  }
+  @if (aviso(); as mensaje) {
+    <p class="aviso" role="status">{{ mensaje }}</p>
+  }
+
+  <div class="caja">
+    <section class="tarjeta nueva" aria-labelledby="titulo-nueva-venta">
+      <h3 id="titulo-nueva-venta">Nueva venta</h3>
+
+      <form [formGroup]="formulario" novalidate class="datos-venta">
+        <div>
+          <label for="venta-cliente">Cliente</label>
+          <select id="venta-cliente" formControlName="clienteId">
+            <option [ngValue]="0" disabled>Selecciona un cliente</option>
+            @for (cliente of clientes(); track cliente.id) {
+              <option [ngValue]="cliente.id">{{ cliente.nombre }} · {{ cliente.documento }}</option>
+            }
+          </select>
+          @if (formulario.controls.clienteId.touched && formulario.controls.clienteId.invalid) {
+            <p class="campo-error">Selecciona el cliente de la venta.</p>
+          }
+        </div>
+
+        <div>
+          <label for="venta-metodo">Método de pago</label>
+          <select id="venta-metodo" formControlName="metodoPago">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Tarjeta débito">Tarjeta débito</option>
+            <option value="Tarjeta crédito">Tarjeta crédito</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+        </div>
+      </form>
+
+      <div class="agregar">
+        <div class="agregar-producto">
+          <label for="venta-producto">Producto</label>
+          <select
+            id="venta-producto"
+            [value]="seleccionProducto()"
+            (change)="seleccionProducto.set(+$any($event.target).value)"
+          >
+            <option [value]="0" disabled>Selecciona un producto</option>
+            @for (producto of productosDisponibles(); track producto.id) {
+              <option [value]="producto.id">
+                {{ producto.codigo }} · {{ producto.descripcion }} ({{ producto.stock }})
+              </option>
+            }
+          </select>
+        </div>
+        <div class="agregar-cantidad">
+          <label for="venta-cantidad">Cantidad</label>
+          <input
+            id="venta-cantidad"
+            type="number"
+            min="1"
+            [value]="cantidad()"
+            (input)="cantidad.set(+$any($event.target).value)"
+          />
+        </div>
+        <button class="btn btn-secondary" type="button" (click)="agregar()">Agregar</button>
+      </div>
+
+      @if (carrito().length === 0) {
+        <p class="vacio">El carrito está vacío. Agrega productos para iniciar la venta.</p>
+      } @else {
+        <ul class="carrito">
+          @for (linea of carrito(); track linea.producto.id) {
+            <li>
+              <div class="linea-info">
+                <strong>{{ linea.producto.descripcion }}</strong>
+                <span class="mono">{{ linea.producto.codigo }} · {{ formatear(linea.producto.precioVenta) }}</span>
+              </div>
+              <input
+                class="linea-cantidad"
+                type="number"
+                min="1"
+                [max]="linea.producto.stock"
+                [value]="linea.cantidad"
+                (change)="cambiarCantidad(linea.producto.id, $any($event.target).value)"
+                aria-label="Cantidad de {{ linea.producto.descripcion }}"
+              />
+              <span class="num mono">{{ formatear(linea.producto.precioVenta * linea.cantidad) }}</span>
+              <button class="btn btn-ghost quitar" type="button" (click)="quitar(linea.producto.id)">
+                Quitar
+              </button>
+            </li>
+          }
+        </ul>
+
+        <dl class="totales">
+          <div><dt>Neto</dt><dd>{{ formatear(neto()) }}</dd></div>
+          <div><dt>IVA ({{ impuestoPorcentaje }}%)</dt><dd>{{ formatear(impuesto()) }}</dd></div>
+          <div class="total"><dt>Total</dt><dd>{{ formatear(total()) }}</dd></div>
+        </dl>
+
+        <button class="btn btn-primary confirmar" type="button" [disabled]="guardando()" (click)="confirmar()">
+          {{ guardando() ? 'Registrando…' : 'Confirmar venta' }}
+        </button>
+      }
+    </section>
+
+    <section class="tarjeta historial" aria-labelledby="titulo-historial">
+      <div class="listado-cabecera">
+        <h3 id="titulo-historial">Historial de ventas</h3>
+        <div class="filtro-fechas">
+          <label class="sr-only" for="fecha-inicial">Desde</label>
+          <input
+            id="fecha-inicial"
+            type="date"
+            [value]="filtroFechaInicial()"
+            (change)="filtroFechaInicial.set($any($event.target).value)"
+            aria-label="Fecha inicial"
+          />
+          <label class="sr-only" for="fecha-final">Hasta</label>
+          <input
+            id="fecha-final"
+            type="date"
+            [value]="filtroFechaFinal()"
+            (change)="filtroFechaFinal.set($any($event.target).value)"
+            aria-label="Fecha final"
+          />
+          <button class="btn btn-secondary" type="button" (click)="cargarVentas()">Filtrar</button>
+        </div>
+      </div>
+
+      @if (cargando()) {
+        <p class="vacio" role="status">Cargando ventas…</p>
+      } @else if (ventas().length === 0) {
+        <p class="vacio">Aún no hay ventas registradas.</p>
+      } @else {
+        <div class="tabla-envoltura">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Factura</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Vendedor</th>
+                <th scope="col" class="num">Ítems</th>
+                <th scope="col" class="num">Total</th>
+                <th scope="col">Estado</th>
+                <th scope="col"><span class="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (venta of ventas(); track venta.id) {
+                <tr>
+                  <td class="mono">{{ venta.codigo }}</td>
+                  <td class="mono">{{ venta.fecha | date: 'short' }}</td>
+                  <td>
+                    <strong>{{ venta.cliente }}</strong>
+                    <span class="doc mono">{{ venta.documento }}</span>
+                  </td>
+                  <td>{{ venta.vendedor }}</td>
+                  <td class="num mono">{{ unidades(venta) }}</td>
+                  <td class="num mono">{{ formatear(venta.total) }}</td>
+                  <td>
+                    <span class="tag" [class.tag-ok]="venta.estado === 'CONFIRMADA'" [class.tag-off]="venta.estado === 'ANULADA'">
+                      {{ venta.estado }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="acciones">
+                      @if (esAdministrador() && venta.estado === 'CONFIRMADA') {
+                        <button class="btn btn-danger" type="button" (click)="anular(venta)">Anular</button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</section>

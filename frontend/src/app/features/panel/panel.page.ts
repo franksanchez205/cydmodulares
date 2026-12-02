@@ -46,7 +46,7 @@ export class PanelPage {
       titulo: 'Punto de venta',
       descripcion: 'Categorías, productos, clientes y ventas con factura.',
       ruta: '/pos',
-      disponible: false,
+      disponible: true,
     },
     {
       numero: '02',

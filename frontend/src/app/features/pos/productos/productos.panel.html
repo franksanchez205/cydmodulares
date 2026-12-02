@@ -1,0 +1,157 @@
+<section class="panel-pos">
+  <header class="panel-cabecera">
+    <div>
+      <p class="eyebrow">POS · Inventario</p>
+      <h2>Productos</h2>
+      <p>Código único, stock real y precio de venta con margen configurable.</p>
+    </div>
+    @if (puedeEscribir()) {
+      <button class="btn btn-primary" type="button" (click)="abrirCreacion()">Nuevo producto</button>
+    }
+  </header>
+
+  @if (error(); as mensaje) {
+    <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+  }
+  @if (aviso(); as mensaje) {
+    <p class="aviso" role="status">{{ mensaje }}</p>
+  }
+
+  @if (formVisible() && puedeEscribir()) {
+    <section class="tarjeta editor" aria-labelledby="titulo-editor-producto">
+      <h3 id="titulo-editor-producto" class="sr-only">
+        {{ editando() ? 'Editar producto' : 'Nuevo producto' }}
+      </h3>
+      <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+        <div>
+          <label for="producto-categoria">Categoría</label>
+          <select id="producto-categoria" formControlName="categoriaId">
+            <option [ngValue]="0" disabled>Selecciona una categoría</option>
+            @for (categoria of categorias(); track categoria.id) {
+              <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+            }
+          </select>
+          @if (formulario.controls.categoriaId.touched && formulario.controls.categoriaId.invalid) {
+            <p class="campo-error">Selecciona una categoría.</p>
+          }
+        </div>
+
+        <div>
+          <label for="producto-descripcion">Descripción</label>
+          <input id="producto-descripcion" type="text" formControlName="descripcion" autocomplete="off" />
+          @if (formulario.controls.descripcion.touched && formulario.controls.descripcion.invalid) {
+            <p class="campo-error">La descripción es obligatoria.</p>
+          }
+        </div>
+
+        <div>
+          <label for="producto-codigo">Código (opcional)</label>
+          <input id="producto-codigo" type="text" formControlName="codigo" autocomplete="off" />
+          <p class="campo-ayuda">Vacío = se genera como categoría + consecutivo.</p>
+        </div>
+
+        <div>
+          <label for="producto-stock">Stock</label>
+          <input id="producto-stock" type="number" min="0" formControlName="stock" />
+          @if (formulario.controls.stock.touched && formulario.controls.stock.invalid) {
+            <p class="campo-error">El stock no puede ser negativo.</p>
+          }
+        </div>
+
+        <div>
+          <label for="producto-compra">Precio de compra</label>
+          <input id="producto-compra" type="number" min="0" step="0.01" formControlName="precioCompra" />
+        </div>
+
+        <div>
+          <label for="producto-venta">Precio de venta (opcional)</label>
+          <input id="producto-venta" type="number" min="0" step="0.01" formControlName="precioVenta" />
+          <p class="campo-ayuda">Si lo dejas en 0 se calcula con el margen.</p>
+        </div>
+
+        <div>
+          <label for="producto-margen">Margen (%)</label>
+          <input id="producto-margen" type="number" min="0" step="0.01" formControlName="porcentajeMargen" />
+        </div>
+
+        <div>
+          <label for="producto-imagen">Imagen (URL, opcional)</label>
+          <input id="producto-imagen" type="text" formControlName="imagen" autocomplete="off" />
+        </div>
+
+        <div class="editor-acciones">
+          <button class="btn btn-secondary" type="button" (click)="cerrar()">Cancelar</button>
+          <button class="btn btn-primary" type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Crear producto' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="tarjeta listado" aria-labelledby="titulo-lista-productos">
+    <div class="listado-cabecera">
+      <h3 id="titulo-lista-productos">Inventario</h3>
+      <div class="buscador">
+        <label class="sr-only" for="filtro-productos">Buscar producto</label>
+        <input
+          id="filtro-productos"
+          type="search"
+          placeholder="Buscar por código, descripción o categoría"
+          [value]="filtro()"
+          (input)="filtro.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    @if (cargando()) {
+      <p class="vacio" role="status">Cargando productos…</p>
+    } @else if (filtrados().length === 0) {
+      <p class="vacio">No hay productos registrados.</p>
+    } @else {
+      <div class="tabla-envoltura">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Producto</th>
+              <th scope="col">Categoría</th>
+              <th scope="col" class="num">Stock</th>
+              <th scope="col" class="num">Compra</th>
+              <th scope="col" class="num">Venta</th>
+              <th scope="col" class="num">Margen</th>
+              <th scope="col" class="num">Vendidos</th>
+              <th scope="col"><span class="sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (producto of filtrados(); track producto.id) {
+              <tr>
+                <td class="mono">{{ producto.codigo }}</td>
+                <td><strong>{{ producto.descripcion }}</strong></td>
+                <td>{{ producto.categoria }}</td>
+                <td class="num" [class.sin-stock]="producto.stock === 0">{{ producto.stock }}</td>
+                <td class="num mono">{{ producto.precioCompra | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                <td class="num mono">{{ producto.precioVenta | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                <td class="num mono">{{ producto.margen }}%</td>
+                <td class="num mono">{{ producto.ventas }}</td>
+                <td>
+                  <div class="acciones">
+                    @if (puedeEscribir()) {
+                      <button class="btn btn-ghost" type="button" (click)="abrirEdicion(producto)">
+                        Editar
+                      </button>
+                      <button class="btn btn-danger" type="button" (click)="eliminar(producto)">
+                        Eliminar
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

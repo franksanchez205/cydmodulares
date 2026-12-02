@@ -20,14 +20,8 @@ export const routes: Routes = [
       },
       {
         path: 'pos',
-        data: {
-          numero: '02',
-          titulo: 'Punto de venta',
-          descripcion:
-            'Categorías, productos, clientes y ventas con factura sobre la misma base de usuarios y permisos.',
-        },
-        loadComponent: () =>
-          import('./features/proximamente/proximamente.page').then((m) => m.ProximamentePage),
+        canActivate: [roleGuard(['ADMINISTRADOR', 'ESPECIAL', 'VENDEDOR'])],
+        loadComponent: () => import('./features/pos/pos.page').then((m) => m.PosPage),
       },
       {
         path: 'correos',
