@@ -103,6 +103,6 @@ Queda fuera: trámites migratorios, normativa migratoria, dominios ajenos al pro
 ## Open Questions
 
 - [x] RBAC IA definido por ADR 0003: Admin (usar+config/auditoría), Especial (usar), Vendedor (usar, solo datos permitidos por RBAC).
-- ¿El agente solo lee datos o también podrá ejecutar acciones (ej. “envía factura por correo”) con confirmación?
+- [x] Agente IA V1 solo lectura; no ejecuta acciones write. Acciones futuras con confirmación explícita (ADR 0009, 2026-12-02).
 - ¿Qué fuentes se indexan en V1: solo `docs/spec/constitucion/agente`, o también datos POS en vivo?
 - ¿Se implementa IA en Java dentro del backend o como servicio Python separado en la misma base? (afecta estructura y tooling).
