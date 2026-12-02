@@ -117,6 +117,6 @@ Reglas: cálculos monetarios con `BigDecimal`; validaciones en servicio; DTOs re
 
 ## Open Questions
 
-- ¿Impuesto fijo, configurable por venta o por configuración global?
+- [x] Impuesto configurable por configuración del sistema; la venta persiste el impuesto aplicado (ADR 0004, 2026-12-02).
 - ¿Se normaliza `ventas.productos` a `detalle_ventas` en V1 o se mantiene JSON con plan de migración?
 - ¿Formato exacto de factura PDF y numeración fiscal/legal requerida?
