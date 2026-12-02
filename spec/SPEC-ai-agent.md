@@ -105,4 +105,4 @@ Queda fuera: trámites migratorios, normativa migratoria, dominios ajenos al pro
 - [x] RBAC IA definido por ADR 0003: Admin (usar+config/auditoría), Especial (usar), Vendedor (usar, solo datos permitidos por RBAC).
 - [x] Agente IA V1 solo lectura; no ejecuta acciones write. Acciones futuras con confirmación explícita (ADR 0009, 2026-12-02).
 - [x] Fuentes V1: docs/spec/ADRs del proyecto indexadas; datos POS/email en vivo por consulta read-only autorizada con RBAC/auditoría (ADR 0010, 2026-12-02).
-- ¿Se implementa IA en Java dentro del backend o como servicio Python separado en la misma base? (afecta estructura y tooling).
+- [x] Runtime IA V1: módulo Java dentro del backend Spring Boot, con interfaces extensibles (ADR 0011, 2026-12-02).
