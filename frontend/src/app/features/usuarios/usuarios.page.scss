@@ -1,0 +1,229 @@
+.pagina {
+  display: grid;
+  gap: 1.4rem;
+  max-width: 1180px;
+}
+
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.cabecera h1 {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  margin: 0.3rem 0 0.55rem;
+}
+
+.entrada {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.metrica {
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.metrica-etiqueta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.metrica strong {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 600;
+}
+
+.editor {
+  padding: 1.25rem 1.35rem;
+}
+
+.editor-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.editor-cabecera h2 {
+  font-size: 1.35rem;
+}
+
+.editor-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.editor-acciones {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line);
+}
+
+.campo-error {
+  margin: 0.3rem 0 0;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.campo-ayuda {
+  margin: 0.3rem 0 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.listado {
+  overflow: hidden;
+}
+
+.listado-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1.1rem 1.35rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.listado-cabecera h2 {
+  font-size: 1.2rem;
+}
+
+.buscador {
+  flex: 1;
+  max-width: 340px;
+}
+
+.buscador input {
+  padding: 0.45rem 0.65rem;
+  font-size: 13px;
+}
+
+.tabla-envoltura {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+thead th {
+  text-align: left;
+  padding: 0.6rem 1.35rem;
+  background: rgba(23, 21, 18, 0.035);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 0.7rem 1.35rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:hover {
+  background: rgba(180, 83, 9, 0.04);
+}
+
+.identidad {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.nombre {
+  font-weight: 600;
+}
+
+.cuenta {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.tu {
+  margin-left: 0.35rem;
+  padding: 0 0.3rem;
+  border-radius: 3px;
+  background: var(--copper-wash);
+  color: var(--copper-strong);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.fecha {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.acciones {
+  display: flex;
+  gap: 0.25rem;
+  justify-content: flex-end;
+}
+
+.acciones .btn {
+  padding: 0.3rem 0.55rem;
+  font-size: 12px;
+}
+
+.vacio {
+  margin: 0;
+  padding: 2rem 1.35rem;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 13.5px;
+}
+
+@media (max-width: 760px) {
+  .metricas {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-form {
+    grid-template-columns: 1fr;
+  }
+
+  .buscador {
+    max-width: none;
+    width: 100%;
+  }
+}

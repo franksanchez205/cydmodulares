@@ -1,0 +1,62 @@
+<section class="panel">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Panel de control</p>
+      <h1>Hola, {{ nombre() }}.</h1>
+      <p class="fecha">{{ fecha }}</p>
+    </div>
+    <div class="identidad">
+      <span class="tag">{{ perfil() }}</span>
+      <span class="cuenta">Sesión: <strong>{{ usuario() }}</strong></span>
+    </div>
+  </header>
+
+  <div class="resumen">
+    <article class="tarjeta estado">
+      <p class="eyebrow">Estado de la plataforma</p>
+      <p class="estado-valor"><span class="punto" aria-hidden="true"></span> Base integrada activa</p>
+      <p class="estado-detalle">
+        Autenticación con JWT, permisos por perfil y módulo de usuarios operativos.
+        POS, correos y agente se incorporan por fases sobre esta misma base.
+      </p>
+    </article>
+
+    <article class="tarjeta sesion">
+      <p class="eyebrow">Tu acceso</p>
+      <dl>
+        <div><dt>Perfil</dt><dd>{{ perfil() }}</dd></div>
+        <div><dt>Usuario</dt><dd>{{ usuario() }}</dd></div>
+        <div><dt>Alcance</dt><dd>Según matriz RBAC</dd></div>
+      </dl>
+    </article>
+  </div>
+
+  <section class="modulos" aria-labelledby="titulo-modulos">
+    <div class="modulos-cabecera">
+      <h2 id="titulo-modulos">Módulos</h2>
+      <p>Accesos habilitados para tu perfil.</p>
+    </div>
+
+    <ul class="rejilla">
+      @for (acceso of accesosVisibles(); track acceso.ruta) {
+        <li>
+          @if (acceso.disponible) {
+            <a class="tarjeta modulo" [routerLink]="acceso.ruta">
+              <span class="numero">{{ acceso.numero }}</span>
+              <h3>{{ acceso.titulo }}</h3>
+              <p>{{ acceso.descripcion }}</p>
+              <span class="tag tag-ok">Disponible</span>
+            </a>
+          } @else {
+            <div class="tarjeta modulo pendiente">
+              <span class="numero">{{ acceso.numero }}</span>
+              <h3>{{ acceso.titulo }}</h3>
+              <p>{{ acceso.descripcion }}</p>
+              <span class="tag">En preparación</span>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+</section>

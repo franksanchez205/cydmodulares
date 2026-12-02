@@ -93,12 +93,12 @@ Convenciones: DTOs Java records, sin entidades JPA en respuestas, `@Transactiona
 
 ## Success Criteria
 
-- [ ] `POST /api/auth/login` autentica usuario activo y devuelve JWT.
-- [ ] Cuentas inactivas o credenciales inválidas reciben error apropiado sin filtrar secretos.
-- [ ] Rutas `/api/**` (excepto login/health público definido) exigen JWT válido.
-- [ ] RBAC se aplica por rol según matriz de `constitucion.md`.
-- [ ] Errores REST usan `ApiError` (`timestamp`, `status`, `error`, `message`, `path`).
-- [ ] Frontend tiene layout shell y guards por rol.
+- [x] `POST /api/auth/login` autentica usuario activo y devuelve JWT.
+- [x] Cuentas inactivas o credenciales inválidas reciben error apropiado sin filtrar secretos.
+- [x] Rutas `/api/**` (excepto login/health público definido) exigen JWT válido.
+- [x] RBAC se aplica por rol según matriz de `constitucion.md`.
+- [x] Errores REST usan `ApiError` (`timestamp`, `status`, `error`, `message`, `path`).
+- [x] Frontend tiene layout shell y guards por rol.
 
 ## Out of Scope (Deferred)
 

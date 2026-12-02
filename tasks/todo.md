@@ -9,17 +9,17 @@ Estado: Draft. Ejecutar en orden; no avanzar de fase sin verificación.
   - Verify: preguntas resueltas en specs o ADRs.
 
 ## Phase A — Platform Shell
-- [ ] A1 Crear estructura `backend/`, `frontend/`, `database/`, `docker/`.  
+- [x] A1 Crear estructura `backend/`, `frontend/`, `database/`, `docker/`.  
   - Verify: árbol creado, builds vacíos/configurados.
-- [ ] A2 Inicializar Spring Boot 3.2.x + Maven + Java 17 + paquetes por módulo.  
+- [x] A2 Inicializar Spring Boot 3.2.x + Maven + Java 17 + paquetes por módulo.  
   - Verify: `mvn clean test`.
-- [ ] A3 Implementar seguridad JWT, BCrypt, `SecurityConfig`, filtro JWT.  
+- [x] A3 Implementar seguridad JWT, BCrypt, `SecurityConfig`, filtro JWT.  
   - Verify: tests MockMvc 401/403/login.
-- [ ] A4 Implementar `ApiError` y `GlobalExceptionHandler`.  
+- [x] A4 Implementar `ApiError` y `GlobalExceptionHandler`.  
   - Verify: tests de formato de error.
-- [ ] A5 Implementar módulo usuarios/auth con RBAC base.  
+- [x] A5 Implementar módulo usuarios/auth con RBAC base.  
   - Verify: tests CRUD usuarios/admin + login activo/inactivo.
-- [ ] A6 Inicializar Angular shell con login, guards, interceptor, layout.  
+- [x] A6 Inicializar Angular shell con login, guards, interceptor, layout.  
   - Verify: `npm test`, `npm run build`.
 
 ## Phase B — POS Core

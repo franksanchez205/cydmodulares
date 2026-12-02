@@ -1,0 +1,46 @@
+<div class="marco">
+  <aside class="riel" aria-label="Navegación principal">
+    <a class="marca" routerLink="/panel" aria-label="CYD Modulares, ir al panel">
+      <span class="marca-sello" aria-hidden="true">CY</span>
+      <span class="marca-texto">
+        <strong>CYD Modulares</strong>
+        <small>Operación integrada</small>
+      </span>
+    </a>
+
+    <nav class="navegacion">
+      <p class="seccion">Módulos</p>
+      <ul>
+        @for (modulo of modulosVisibles(); track modulo.ruta) {
+          <li>
+            <a
+              [routerLink]="modulo.ruta"
+              routerLinkActive="activo"
+              #enlace="routerLinkActive"
+              [attr.aria-current]="enlace.isActive ? 'page' : null"
+            >
+              <span class="numero" aria-hidden="true">{{ modulo.numero }}</span>
+              <span>{{ modulo.etiqueta }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="riel-pie">
+      <div class="usuario">
+        <span class="avatar" aria-hidden="true">{{ iniciales() }}</span>
+        <span class="datos">
+          <strong>{{ sesion()?.nombre }}</strong>
+          <small>{{ perfilEtiqueta() }}</small>
+        </span>
+      </div>
+      <button class="btn btn-secondary salir" type="button" (click)="salir()">Cerrar sesión</button>
+      <p class="version">CYD · {{ anio }}</p>
+    </div>
+  </aside>
+
+  <div class="contenido">
+    <router-outlet />
+  </div>
+</div>

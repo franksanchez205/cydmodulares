@@ -1,0 +1,195 @@
+<section class="pagina">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Administración</p>
+      <h1>Usuarios y permisos</h1>
+      <p class="entrada">
+        Administra las cuentas que acceden al punto de venta, al panel de correos y al
+        agente. Solo un administrador puede crear, editar o dar de baja usuarios.
+      </p>
+    </div>
+    <button class="btn btn-primary" type="button" (click)="abrirCreacion()">
+      Nuevo usuario
+    </button>
+  </header>
+
+  <div class="metricas">
+    <div class="tarjeta metrica">
+      <span class="metrica-etiqueta">Cuentas</span>
+      <strong>{{ usuarios().length }}</strong>
+    </div>
+    <div class="tarjeta metrica">
+      <span class="metrica-etiqueta">Activas</span>
+      <strong>{{ activos() }}</strong>
+    </div>
+    <div class="tarjeta metrica">
+      <span class="metrica-etiqueta">Inactivas</span>
+      <strong>{{ usuarios().length - activos() }}</strong>
+    </div>
+  </div>
+
+  @if (error(); as mensaje) {
+    <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+  }
+  @if (aviso(); as mensaje) {
+    <p class="aviso" role="status">{{ mensaje }}</p>
+  }
+
+  @if (formularioVisible()) {
+    <section class="tarjeta editor" aria-labelledby="titulo-editor">
+      <header class="editor-cabecera">
+        <h2 id="titulo-editor">
+          {{ editando() ? 'Editar ' + editando()?.nombre : 'Nuevo usuario' }}
+        </h2>
+        <button class="btn btn-ghost" type="button" (click)="cerrarFormulario()">Cerrar</button>
+      </header>
+
+      <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate class="editor-form">
+        <div class="campo">
+          <label for="nombre">Nombre completo</label>
+          <input id="nombre" type="text" formControlName="nombre" autocomplete="off" />
+          @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+            <p class="campo-error">El nombre es obligatorio.</p>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="usuario">Usuario</label>
+          <input
+            id="usuario"
+            type="text"
+            formControlName="usuario"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          @if (formulario.controls.usuario.touched && formulario.controls.usuario.invalid) {
+            <p class="campo-error">3 a 30 caracteres: letras, números, punto, guion o guion bajo.</p>
+          }
+          @if (editando()) {
+            <p class="campo-ayuda">El identificador de acceso no se puede cambiar.</p>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="password">
+            {{ editando() ? 'Nueva contraseña (opcional)' : 'Contraseña' }}
+          </label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+          />
+          @if (formulario.controls.password.touched && formulario.controls.password.invalid) {
+            <p class="campo-error">Mínimo 8 caracteres.</p>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="perfil">Perfil</label>
+          <select id="perfil" formControlName="perfil">
+            @for (perfil of perfiles; track perfil) {
+              <option [value]="perfil">{{ perfil }}</option>
+            }
+          </select>
+          <p class="campo-ayuda">Define los módulos y acciones permitidas.</p>
+        </div>
+
+        <div class="editor-acciones">
+          <button class="btn btn-secondary" type="button" (click)="cerrarFormulario()">
+            Cancelar
+          </button>
+          <button class="btn btn-primary" type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Crear usuario' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="tarjeta listado" aria-labelledby="titulo-listado">
+    <div class="listado-cabecera">
+      <h2 id="titulo-listado">Cuentas registradas</h2>
+      <div class="buscador">
+        <label class="sr-only" for="filtro">Buscar usuario</label>
+        <input
+          id="filtro"
+          type="search"
+          placeholder="Buscar por nombre, usuario o perfil"
+          [value]="filtro()"
+          (input)="filtro.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    @if (cargando()) {
+      <p class="vacio" role="status">Cargando usuarios…</p>
+    } @else if (filtrados().length === 0) {
+      <p class="vacio">No hay cuentas que coincidan con la búsqueda.</p>
+    } @else {
+      <div class="tabla-envoltura">
+        <table>
+          <caption class="sr-only">Usuarios registrados en la plataforma</caption>
+          <thead>
+            <tr>
+              <th scope="col">Usuario</th>
+              <th scope="col">Perfil</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Último acceso</th>
+              <th scope="col"><span class="sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (usuario of filtrados(); track usuario.id) {
+              <tr>
+                <td>
+                  <div class="identidad">
+                    <span class="nombre">{{ usuario.nombre }}</span>
+                    <span class="cuenta">
+                      {{ usuario.usuario }}
+                      @if (esMiCuenta(usuario)) {
+                        <span class="tu">tú</span>
+                      }
+                    </span>
+                  </div>
+                </td>
+                <td><span class="tag">{{ usuario.perfil }}</span></td>
+                <td>
+                  <span class="tag" [class.tag-ok]="usuario.estado === 1" [class.tag-off]="usuario.estado !== 1">
+                    {{ usuario.estado === 1 ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+                <td class="fecha">
+                  {{ usuario.ultimoLogin ? (usuario.ultimoLogin | date: 'short') : 'Nunca' }}
+                </td>
+                <td>
+                  <div class="acciones">
+                    <button class="btn btn-ghost" type="button" (click)="abrirEdicion(usuario)">
+                      Editar
+                    </button>
+                    <button
+                      class="btn btn-ghost"
+                      type="button"
+                      [disabled]="esMiCuenta(usuario)"
+                      (click)="alternarEstado(usuario)"
+                    >
+                      {{ usuario.estado === 1 ? 'Desactivar' : 'Activar' }}
+                    </button>
+                    <button
+                      class="btn btn-danger"
+                      type="button"
+                      [disabled]="esMiCuenta(usuario) || usuario.estado !== 1"
+                      (click)="darDeBaja(usuario)"
+                    >
+                      Baja
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>
