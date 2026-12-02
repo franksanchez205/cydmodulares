@@ -2,7 +2,7 @@
 
 Base documental y estructural para desarrollar el proyecto integrado: **POS + Panel de correos + Agente IA**, gobernado por Spec-Driven Development.
 
-> Estado actual: **Fase A en curso**. Backend Spring Boot con seguridad JWT, RBAC y módulo de usuarios; frontend Angular con login, shell, panel y gestión de usuarios. POS, panel de correos y agente IA aún no implementados.
+> Estado actual: **Fase B completada**. Backend Spring Boot con seguridad JWT, RBAC, usuarios y POS transaccional (categorías, productos, clientes, ventas y factura PDF); frontend Angular con login, shell, usuarios y módulo POS completo. Panel de correos y agente IA pendientes.
 
 ## Estructura
 
@@ -16,6 +16,7 @@ cydmodulares/
 │   └── src/main/java/com/cydmodulares/platform/
 │       ├── auth/                    # login JWT
 │       ├── users/                   # CRUD de usuarios (admin)
+│       ├── pos/                     # categorías, productos, clientes, ventas, factura
 │       └── shared/                  # seguridad, errores, configuración
 ├── frontend/                        # Angular 20 · standalone components
 │   └── src/app/
@@ -46,7 +47,7 @@ cydmodulares/
 | Fase | Alcance | Estado |
 |---|---|---|
 | A — Platform shell | Auth JWT, RBAC, errores homogéneos, usuarios, login y shell Angular | Implementado |
-| B — POS core | Categorías, productos, clientes, ventas, factura | Pendiente |
+| B — POS core | Categorías, productos, clientes, ventas, factura | Implementado |
 | C — Email panel | Envío, historial, configuración | Pendiente |
 | D — Agente IA | RAG, chat con citas, guardrails | Pendiente |
 | E — Integraciones | Factura por correo, consultas POS del agente | Pendiente |

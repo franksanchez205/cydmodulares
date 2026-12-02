@@ -1,6 +1,6 @@
 # Spec: POS Core — V1
 
-**Estado:** Draft para revisión humana  
+**Estado:** Implementado (Fase B)  
 **Módulo:** `pos-core`  
 **Depende de:** `platform-shell`  
 **Fuente:** `constitucion.md`
@@ -17,7 +17,7 @@ Implementar el núcleo POS de CYD Modulares: gestión de categorías, productos,
 
 - Java 17, Spring Boot 3.2.x, Spring Web/Data JPA/Security
 - MySQL InnoDB utf8mb4
-- PDF: librería a definir en ADR (ej. OpenPDF/iText-compatible) — **Ask first**.
+- PDF: OpenPDF 1.3.39 (ADR 0014).
 - Pruebas: JUnit 5, Mockito, MockMvc.
 
 ## Commands
@@ -101,13 +101,13 @@ Reglas: cálculos monetarios con `BigDecimal`; validaciones en servicio; DTOs re
 
 ## Success Criteria
 
-- [ ] CRUD categorías/productos/clientes respeta RBAC y validaciones.
-- [ ] Código de producto autogenerado es único y secuencial por categoría.
-- [ ] Venta crea registro, actualiza stock/ventas/compras en una sola transacción.
-- [ ] Venta rechaza stock insuficiente con `400/409` definido y sin efectos parciales.
-- [ ] Edición/anulación de venta revierte y reaplica impacto correctamente.
-- [ ] Factura PDF se genera para venta existente con detalle y totales.
-- [ ] `mvn test` cubre reglas críticas de venta e inventario.
+- [x] CRUD categorías/productos/clientes respeta RBAC y validaciones.
+- [x] Código de producto autogenerado es único y secuencial por categoría.
+- [x] Venta crea registro, actualiza stock/ventas/compras en una sola transacción.
+- [x] Venta rechaza stock insuficiente con `400` definido y sin efectos parciales.
+- [x] Edición/anulación de venta revierte y reaplica impacto correctamente.
+- [x] Factura PDF se genera para venta existente con detalle y totales.
+- [x] `mvn test` cubre reglas críticas de venta e inventario.
 
 ## Out of Scope (Deferred)
 

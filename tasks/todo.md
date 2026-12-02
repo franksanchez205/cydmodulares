@@ -23,22 +23,22 @@ Estado: Draft. Ejecutar en orden; no avanzar de fase sin verificación.
   - Verify: `npm test`, `npm run build`.
 
 ## Phase B — POS Core
-- [ ] B1 Modelo de datos MySQL + entidades JPA + repositorios.  
-  - Verify: migración/schema aplicado en entorno local.
-- [ ] B2 CRUD categorías con unicidad y restricción de eliminación.  
+- [x] B1 Modelo de datos MySQL + entidades JPA + repositorios.  
+  - Verify: `database/schema.sql` V1 con 6 tablas y claves foráneas.
+- [x] B2 CRUD categorías con unicidad y restricción de eliminación.  
   - Verify: tests 409 categoría con productos.
-- [ ] B3 CRUD productos con autogeneración código y margen.  
+- [x] B3 CRUD productos con autogeneración código y margen.  
   - Verify: tests código secuencial por categoría.
-- [ ] B4 CRUD clientes con validaciones y campos obligatorios.  
+- [x] B4 CRUD clientes con validaciones y campos obligatorios.  
   - Verify: tests validación/creación.
-- [ ] B5 Ventas transaccionales: crear, calcular, afectar stock/compras.  
+- [x] B5 Ventas transaccionales: crear, calcular, afectar stock/compras.  
   - Verify: tests integración transacción completa.
-- [ ] B6 Editar/anular venta con reversión de impacto.  
+- [x] B6 Editar/anular venta con reversión de impacto.  
   - Verify: tests rollback lógico/reaplicación.
-- [ ] B7 Generación factura PDF.  
-  - Verify: test genera PDF válido con datos mínimos.
-- [ ] B8 RBAC POS completo según matriz.  
-  - Verify: tests por rol/endpoints.
+- [x] B7 Generación factura PDF.  
+  - Verify: test genera PDF válido con datos mínimos (OpenPDF, ADR 0014).
+- [x] B8 RBAC POS completo según matriz.  
+  - Verify: tests por rol/endpoints en categorías, productos, clientes y ventas.
 
 ## Phase C — Email Panel
 - [ ] C1 Configurar SendGrid provider y variables de entorno.  
