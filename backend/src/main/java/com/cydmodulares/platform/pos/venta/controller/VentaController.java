@@ -3,9 +3,12 @@ package com.cydmodulares.platform.pos.venta.controller;
 import com.cydmodulares.platform.pos.venta.dto.VentaRequest;
 import com.cydmodulares.platform.pos.venta.dto.VentaResponse;
 import com.cydmodulares.platform.pos.venta.service.VentaService;
+import com.cydmodulares.platform.pos.factura.service.FacturaService;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,9 +28,11 @@ import java.util.List;
 public class VentaController {
 
     private final VentaService ventaService;
+    private final FacturaService facturaService;
 
-    public VentaController(VentaService ventaService) {
+    public VentaController(VentaService ventaService, FacturaService facturaService) {
         this.ventaService = ventaService;
+        this.facturaService = facturaService;
     }
 
     @GetMapping
@@ -64,5 +69,16 @@ public class VentaController {
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<VentaResponse> anular(@PathVariable Long id) {
         return ResponseEntity.ok(ventaService.anular(id));
+    }
+
+    @GetMapping(value = "/{id}/factura", produces = MediaType.APPLICATION_PDF_VALUE)
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'VENDEDOR')")
+    public ResponseEntity<byte[]> factura(@PathVariable Long id) {
+        byte[] pdf = facturaService.generar(id);
+        VentaResponse venta = ventaService.obtener(id);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"factura-" + venta.codigo() + ".pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 }

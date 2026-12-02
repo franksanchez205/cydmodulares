@@ -25,12 +25,14 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -210,6 +212,39 @@ class VentaControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ventaJson(1)))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void facturaDevuelvePdfConNumeracion() throws Exception {
+        Long id = crearVenta("vendedor", 2);
+
+        byte[] pdf = mockMvc.perform(get("/api/ventas/{id}/factura", id)
+                        .header("Authorization", bearer("vendedor")))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/pdf"))
+                .andExpect(header().string("Content-Disposition", "inline; filename=\"factura-10001.pdf\""))
+                .andReturn()
+                .getResponse()
+                .getContentAsByteArray();
+
+        assertThat(new String(pdf, 0, 4, StandardCharsets.ISO_8859_1)).isEqualTo("%PDF");
+        assertThat(pdf.length).isGreaterThan(200);
+    }
+
+    @Test
+    void especialNoPuedeDescargarFactura() throws Exception {
+        Long id = crearVenta("vendedor", 1);
+
+        mockMvc.perform(get("/api/ventas/{id}/factura", id)
+                        .header("Authorization", bearer("especial")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void facturaInexistenteDevuelve404() throws Exception {
+        mockMvc.perform(get("/api/ventas/{id}/factura", 9999)
+                        .header("Authorization", bearer("admin")))
+                .andExpect(status().isNotFound());
     }
 
     private Long crearVenta(String username, int cantidad) throws Exception {
