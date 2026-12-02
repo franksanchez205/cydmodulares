@@ -106,3 +106,19 @@ CREATE TABLE IF NOT EXISTS detalle_ventas (
     CONSTRAINT ck_detalle_cantidad CHECK (cantidad > 0),
     CONSTRAINT ck_detalle_subtotal CHECK (subtotal >= 0)
 ) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS email_logs (
+    id                    BIGINT       NOT NULL AUTO_INCREMENT,
+    destinatario          VARCHAR(150) NOT NULL,
+    nombre_destinatario   VARCHAR(150) NOT NULL,
+    asunto                VARCHAR(200) NOT NULL,
+    estado                VARCHAR(20)  NOT NULL,
+    proveedor_id          VARCHAR(100) NULL,
+    error                 VARCHAR(500) NULL,
+    creado_por            VARCHAR(30)  NOT NULL,
+    fecha_creacion        DATETIME     NOT NULL,
+    PRIMARY KEY (id),
+    KEY ix_email_logs_fecha (fecha_creacion),
+    KEY ix_email_logs_estado (estado),
+    CONSTRAINT ck_email_logs_estado CHECK (estado IN ('ENVIADO', 'FALLIDO'))
+) ENGINE = InnoDB;
