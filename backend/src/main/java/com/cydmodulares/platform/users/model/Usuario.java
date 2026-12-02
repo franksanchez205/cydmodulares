@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
@@ -43,6 +44,16 @@ public class Usuario {
     private LocalDateTime fechaCreacion;
 
     public Usuario() {
+    }
+
+    @PrePersist
+    void onCreate() {
+        if (fechaCreacion == null) {
+            fechaCreacion = LocalDateTime.now();
+        }
+        if (estado == null) {
+            estado = 1;
+        }
     }
 
     public Long getId() { return id; }
