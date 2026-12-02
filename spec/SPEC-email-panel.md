@@ -1,0 +1,129 @@
+# Spec: Email Panel — V1
+
+**Estado:** Draft para revisión humana  
+**Módulo:** `email-panel`  
+**Depende de:** `platform-shell`  
+**Fuente:** `agente.md`
+
+## Objective
+
+Integrar un panel de correos dentro de la misma base del proyecto para enviar correos vía SendGrid, consultar historial/auditoría y exponer estado operativo, usando la autenticación y convenciones de la plataforma.
+
+**Usuarios:** roles autorizados por RBAC (por definir; default sugerido: Administrador y Especial).
+
+**Éxito:** un usuario autorizado puede enviar un correo, ver resultado, y el sistema registra auditoría.
+
+## Tech Stack
+
+- Backend: Java 17, Spring Boot 3.2.x, Spring Web/Security/Data JPA
+- Email: SendGrid API v3 (`sendgrid-java`)
+- DB: MySQL (prod/dev) o H2 solo para pruebas locales aisladas; decisión por ADR.
+- Frontend: Angular, Reactive Forms, HttpClient.
+- Pruebas: JUnit 5, Mockito, MockMvc.
+
+## Commands
+
+```bash
+cd backend
+mvn clean test
+mvn spring-boot:run
+
+cd frontend
+npm ci
+npm test
+npm run build
+```
+
+## Project Structure
+
+```text
+backend/src/main/java/com/cydmodulares/platform/email/
+  controller/
+  service/        # SendGridEmailService, PersistingEmailService
+  repository/
+  model/          # EmailLog
+  dto/
+  config/
+frontend/src/app/email-panel/
+  components/
+  services/
+  models/
+```
+
+## Code Style
+
+```java
+public record EmailRequest(
+  @NotBlank @Email String to,
+  @NotBlank String toName,
+  @NotBlank String subject,
+  @NotBlank String message
+) {}
+
+public record EmailResponse(boolean success, String message) {}
+```
+
+Convenciones: validación en DTO; errores 400/502/500 según contrato; no loguear secretos ni contenido sensible innecesario.
+
+## Testing Strategy
+
+- **Unit:** validación request, mapeo SendGrid, manejo de errores 401/403/400 de proveedor -> 502.
+- **Integration:** endpoint `POST /api/emails` persiste `EmailLog` y responde contrato.
+- **Frontend:** validación formulario, estados loading/success/error.
+- **Smoke:** `/api/emails/health`.
+
+## Boundaries
+
+- **Always:** validar email/campos/longitudes; usar rutas relativas en frontend integrado; registrar auditoría; secretos por env vars.
+- **Ask first:** permitir HTML libre sin sanitización, adjuntos, envío masivo, plantillas dinámicas avanzadas.
+- **Never:** exponer `SENDGRID_API_KEY`, registrar API keys, confiar en CORS como seguridad, permitir envío anónimo sin auth (salvo decisión explícita).
+
+## Contract
+
+### `POST /api/emails`
+Request:
+```json
+{
+  "to": "destinatario@example.com",
+  "toName": "Nombre Destinatario",
+  "subject": "Asunto",
+  "message": "<p>Contenido</p>"
+}
+```
+Responses: `200` enviado/aceptado, `400` validación, `401/403` auth/RBAC, `502` fallo SendGrid, `500` error interno.
+
+### `GET /api/emails/health`
+`200 {"status":"ok"}`
+
+### `GET /api/emails/logs` (integración plataforma)
+Listado paginado/filtrado para panel; RBAC requerido. Campos mínimos: id, to, subject, status, providerId/error, createdAt, createdBy.
+
+## Environment Variables
+
+| Variable | Requerida | Uso |
+|---|---:|---|
+| `SENDGRID_API_KEY` | Sí | API key SendGrid |
+| `SENDGRID_FROM` | Sí | Remitente verificado |
+| `SENDGRID_FROM_NAME` | No | Nombre remitente |
+| `EMAIL_PROVIDER` | No | Default `sendgrid` |
+
+## Success Criteria
+
+- [ ] Usuario autorizado puede enviar correo desde panel integrado.
+- [ ] Request inválido responde `400` con `ApiError`.
+- [ ] Error de SendGrid responde `502` sin exponer secretos.
+- [ ] Cada intento crea registro en auditoría (`EmailLog`) con estado.
+- [ ] Panel muestra historial de envíos con filtros básicos.
+- [ ] Endpoint de health responde `200`.
+
+## Out of Scope (Deferred)
+
+- Campañas masivas / marketing automation — V2.
+- Adjuntos y plantillas ricas complejas — V1.1/V2.
+- Inbox/recepción de correos — V2.
+
+## Open Questions
+
+- ¿Qué roles pueden enviar correos y cuáles solo ver historial?
+- ¿Se permite HTML crudo en `message` o se sanitiza/usa plantillas seguras?
+- ¿El historial incluye cuerpo del mensaje o solo metadatos por privacidad?
