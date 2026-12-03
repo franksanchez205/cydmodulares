@@ -45,7 +45,6 @@ export class VentasPanel {
   readonly cantidad = signal(1);
   readonly filtroFechaInicial = signal('');
   readonly filtroFechaFinal = signal('');
-
   readonly esAdministrador = computed(() => this.auth.perfil() === 'ADMINISTRADOR');
 
   readonly productosDisponibles = computed(() => this.productos().filter((p) => p.stock > 0));
@@ -64,6 +63,14 @@ export class VentasPanel {
   readonly formulario = this.fb.nonNullable.group({
     clienteId: [0, [Validators.required, Validators.min(1)]],
     metodoPago: ['Efectivo', [Validators.required, Validators.maxLength(40)]],
+  });
+
+  readonly ventaCorreo = signal<Venta | null>(null);
+  readonly enviandoFactura = signal(false);
+  readonly formCorreoFactura = this.fb.nonNullable.group({
+    to: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
+    toName: ['', [Validators.required, Validators.maxLength(150)]],
+    message: ['', [Validators.maxLength(2000)]],
   });
 
   constructor() {
@@ -195,8 +202,54 @@ export class VentasPanel {
     });
   }
 
-  anular(venta: Venta): void {
-    if (!confirm(`¿Anular la venta #${venta.codigo}? Se revertirá el stock y las compras del cliente.`)) {
+  abrirCorreoFactura(venta: Venta): void {
+    this.error.set(null);
+    this.aviso.set(null);
+    this.ventaCorreo.set(venta);
+    const cliente = this.clientes().find((c) => c.id === venta.clienteId);
+    this.formCorreoFactura.reset({
+      to: cliente?.email ?? '',
+      toName: cliente?.nombre ?? venta.cliente,
+      message: '',
+    });
+  }
+
+  cerrarCorreoFactura(): void {
+    this.ventaCorreo.set(null);
+  }
+
+  enviarFactura(): void {
+    const venta = this.ventaCorreo();
+    if (!venta) {
+      return;
+    }
+    if (this.formCorreoFactura.invalid) {
+      this.formCorreoFactura.markAllAsTouched();
+      return;
+    }
+
+    const valores = this.formCorreoFactura.getRawValue();
+    this.enviandoFactura.set(true);
+    this.ventasService
+      .enviarFacturaPorCorreo(venta.id, {
+        to: valores.to.trim(),
+        toName: valores.toName.trim(),
+        message: valores.message.trim() || undefined,
+      })
+      .subscribe({
+        next: (respuesta) => {
+          this.enviandoFactura.set(false);
+          this.ventaCorreo.set(null);
+          this.aviso.set(respuesta.message || `Factura #${venta.codigo} enviada.`);
+        },
+        error: (respuesta) => {
+          this.enviandoFactura.set(false);
+          this.error.set(mensajeDeError(respuesta));
+        },
+      });
+  }
+
+  anular(venta: Venta): void {    if (!confirm(`¿Anular la venta #${venta.codigo}? Se revertirá el stock y las compras del cliente.`)) {
       return;
     }
     this.ventasService.anular(venta.id).subscribe({

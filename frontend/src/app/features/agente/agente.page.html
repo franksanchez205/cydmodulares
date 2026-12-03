@@ -1,0 +1,72 @@
+<section class="agente">
+  <header class="agente-cabecera">
+    <div>
+      <p class="eyebrow">Módulo 04</p>
+      <h1>Agente del proyecto</h1>
+      <p>
+        Asistente de solo lectura sobre CYD Modulares. Responde con documentación del proyecto y
+        datos operativos permitidos por tu perfil. Nunca responde sobre trámites migratorios ni temas
+        ajenos al sistema.
+      </p>
+    </div>
+    <button class="btn btn-ghost" type="button" (click)="limpiar()" [disabled]="procesando()">
+      Nueva conversación
+    </button>
+  </header>
+
+  <div class="conversacion tarjeta" role="log" aria-live="polite" aria-label="Conversación con el agente">
+    @for (mensaje of mensajes(); track $index) {
+      <article class="mensaje" [class.mensaje-usuario]="mensaje.role === 'user'">
+        <div class="mensaje-cabecera">
+          <span class="autor">{{ mensaje.role === 'user' ? 'Tú' : 'Agente CYD' }}</span>
+          @if (mensaje.proveedor; as proveedor) {
+            <span class="proveedor mono">{{ proveedor }}</span>
+          }
+        </div>
+        <p class="mensaje-texto">{{ mensaje.contenido }}</p>
+
+        @if (mensaje.citas.length > 0) {
+          <div class="citas">
+            <p class="citas-titulo">Fuentes</p>
+            <ol>
+              @for (cita of mensaje.citas; track $index) {
+                <li>
+                  <span class="cita-fuente">{{ cita.source }} · {{ cita.section }}</span>
+                  <span class="cita-fragmento">{{ cita.snippet }}</span>
+                </li>
+              }
+            </ol>
+          </div>
+        }
+      </article>
+    }
+
+    @if (procesando()) {
+      <p class="pensando" role="status">El agente está revisando la documentación…</p>
+    }
+  </div>
+
+  @if (error(); as mensaje) {
+    <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+  }
+
+  <form class="compositor tarjeta" (submit)="alEnviar($event)">
+    <label class="sr-only" for="agente-entrada">Escribe tu pregunta</label>
+    <textarea
+      id="agente-entrada"
+      rows="3"
+      maxlength="1000"
+      placeholder="Ejemplo: ¿Cómo se calcula el impuesto de una venta?"
+      [value]="borrador()"
+      (input)="alEscribir($event)"
+      (keydown.control.enter)="alEnviar($event)"
+      (keydown.meta.enter)="alEnviar($event)"
+    ></textarea>
+    <div class="compositor-pie">
+      <span class="nota">Ctrl + Enter para enviar · {{ borrador().length }}/1000</span>
+      <button class="btn btn-primary" type="submit" [disabled]="procesando() || borrador().trim().length === 0">
+        Preguntar
+      </button>
+    </div>
+  </form>
+</section>

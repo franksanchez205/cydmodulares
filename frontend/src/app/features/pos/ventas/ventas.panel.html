@@ -178,6 +178,9 @@
                         Factura
                       </button>
                       @if (esAdministrador() && venta.estado === 'CONFIRMADA') {
+                        <button class="btn btn-ghost" type="button" (click)="abrirCorreoFactura(venta)">
+                          Enviar
+                        </button>
                         <button class="btn btn-danger" type="button" (click)="anular(venta)">Anular</button>
                       }
                     </div>
@@ -190,4 +193,45 @@
       }
     </section>
   </div>
+
+  @if (ventaCorreo(); as venta) {
+    <div class="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="titulo-correo-factura">
+      <section class="tarjeta modal">
+        <div class="modal-cabecera">
+          <h3 id="titulo-correo-factura">Enviar factura #{{ venta.codigo }}</h3>
+          <button class="btn btn-ghost" type="button" (click)="cerrarCorreoFactura()" [disabled]="enviandoFactura()">
+            Cerrar
+          </button>
+        </div>
+        <p class="nota">Se adjunta el PDF interno de la factura. El correo se registra en la auditoría del panel.</p>
+
+        <form [formGroup]="formCorreoFactura" (ngSubmit)="enviarFactura()" novalidate class="form-correo">
+          <div>
+            <label for="factura-email">Correo del cliente</label>
+            <input id="factura-email" type="email" formControlName="to" autocomplete="off" />
+            @if (formCorreoFactura.controls.to.touched && formCorreoFactura.controls.to.invalid) {
+              <p class="campo-error">Ingresa un correo válido.</p>
+            }
+          </div>
+
+          <div>
+            <label for="factura-nombre">Nombre del destinatario</label>
+            <input id="factura-nombre" type="text" formControlName="toName" autocomplete="off" />
+            @if (formCorreoFactura.controls.toName.touched && formCorreoFactura.controls.toName.invalid) {
+              <p class="campo-error">El nombre es obligatorio.</p>
+            }
+          </div>
+
+          <div>
+            <label for="factura-mensaje">Mensaje (opcional)</label>
+            <textarea id="factura-mensaje" rows="3" formControlName="message" maxlength="2000"></textarea>
+          </div>
+
+          <button class="btn btn-primary" type="submit" [disabled]="enviandoFactura()">
+            {{ enviandoFactura() ? 'Enviando…' : 'Enviar factura' }}
+          </button>
+        </form>
+      </section>
+    </div>
+  }
 </section>

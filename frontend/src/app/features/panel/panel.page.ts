@@ -60,7 +60,7 @@ export class PanelPage {
       titulo: 'Agente del proyecto',
       descripcion: 'Consultas sobre la operación y la documentación del sistema.',
       ruta: '/agente',
-      disponible: false,
+      disponible: true,
     },
     {
       numero: '04',

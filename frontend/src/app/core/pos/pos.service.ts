@@ -101,4 +101,14 @@ export class VentasService {
   factura(id: number): Observable<Blob> {
     return this.http.get(`${this.baseUrl}/${id}/factura`, { responseType: 'blob' });
   }
+
+  enviarFacturaPorCorreo(
+    id: number,
+    request: { to: string; toName: string; message?: string },
+  ): Observable<{ success: boolean; message: string }> {
+    return this.http.post<{ success: boolean; message: string }>(
+      `${this.baseUrl}/${id}/factura/email`,
+      request,
+    );
+  }
 }

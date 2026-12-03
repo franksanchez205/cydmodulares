@@ -30,14 +30,7 @@ export const routes: Routes = [
       },
       {
         path: 'agente',
-        data: {
-          numero: '04',
-          titulo: 'Agente del proyecto',
-          descripcion:
-            'Consultas en lenguaje natural sobre la operación y la documentación de CYD Modulares, con citas verificables.',
-        },
-        loadComponent: () =>
-          import('./features/proximamente/proximamente.page').then((m) => m.ProximamentePage),
+        loadComponent: () => import('./features/agente/agente.page').then((m) => m.AgentePage),
       },
       {
         path: 'usuarios',
