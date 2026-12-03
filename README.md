@@ -2,7 +2,7 @@
 
 Base documental y estructural para desarrollar el proyecto integrado: **POS + Panel de correos + Agente IA**, gobernado por Spec-Driven Development.
 
-> Estado actual: **Fase C completada**. Backend Spring Boot con seguridad JWT, RBAC, usuarios, POS transaccional (categorías, productos, clientes, ventas y factura PDF) y panel de correos con SendGrid, sanitización y auditoría; frontend Angular con POS y panel de correos integrados. Agente IA pendiente.
+> Estado actual: **Fase E completada**. Base integrada funcionando: seguridad JWT con RBAC, POS transaccional con factura PDF, panel de correos con SendGrid y auditoría, agente IA con RAG, citas y guardrails, envío de factura por correo y consultas operativas de solo lectura. Frontend Angular con panel, POS, correos y agente.
 
 ## Estructura
 
@@ -17,6 +17,8 @@ cydmodulares/
 │       ├── auth/                    # login JWT
 │       ├── users/                   # CRUD de usuarios (admin)
 │       ├── pos/                     # categorías, productos, clientes, ventas, factura
+│       ├── email/                   # panel de correos (SendGrid, sanitización, auditoría)
+│       ├── ai/                      # agente: RAG, LLM, guardrails, auditoría de consultas
 │       └── shared/                  # seguridad, errores, configuración
 ├── frontend/                        # Angular 20 · standalone components
 │   └── src/app/
@@ -48,17 +50,30 @@ cydmodulares/
 |---|---|---|
 | A — Platform shell | Auth JWT, RBAC, errores homogéneos, usuarios, login y shell Angular | Implementado |
 | B — POS core | Categorías, productos, clientes, ventas, factura | Implementado |
-| C — Email panel | Envío, historial, configuración | Pendiente |
-| D — Agente IA | RAG, chat con citas, guardrails | Pendiente |
-| E — Integraciones | Factura por correo, consultas POS del agente | Pendiente |
+| C — Email panel | Envío, historial, configuración | Implementado |
+| D — Agente IA | RAG, chat con citas, guardrails | Implementado |
+| E — Integraciones | Factura por correo, consultas POS del agente, hardening | Implementado |
 
 Comandos de verificación:
 
 ```bash
-cd backend && mvn test                 # 14 tests
+cd backend && mvn test                 # tests + reporte JaCoCo en target/site/jacoco
 cd frontend && npm run build           # build de producción
 cd frontend && npx ng test --watch=false --browsers=ChromeHeadless
 ```
+
+Variables de entorno relevantes:
+
+| Variable | Uso | Default |
+|---|---|---|
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | MySQL | local |
+| `JWT_SECRET` | Firma HS256 (≥32 bytes UTF-8) | requerido en producción |
+| `POS_IMPUESTO_PORCENTAJE` | Tasa de impuesto POS | `19` |
+| `SENDGRID_API_KEY`, `SENDGRID_FROM`, `SENDGRID_FROM_NAME` | Envío de correos | sin configurar |
+| `LLM_PROVIDER` | `local`, `openai` o `anthropic` | `local` (RAG extractivo) |
+| `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Proveedor LLM | vacío |
+| `AI_DOCS_PATHS` | Rutas indexadas por el RAG | `README.md`, `docs`, `spec`, etc. |
+| `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW` | Límite de solicitudes por usuario | `20` / `60` s |
 
 ## Flujo Spec-Driven
 

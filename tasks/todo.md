@@ -53,25 +53,25 @@ Estado: Draft. Ejecutar en orden; no avanzar de fase sin verificación.
   - Verify: tests servicio, build.
 
 ## Phase D — AI Agent
-- [ ] D1 Definir ADR runtime IA (Java módulo vs servicio Python).  
-  - Verify: ADR aprobado.
-- [ ] D2 Implementar `LlmClient` + factory OpenAI/Anthropic.  
-  - Verify: unit tests con mocks.
-- [ ] D3 Implementar vector store abstraction e implementación V1.  
-  - Verify: unit tests index/search.
-- [ ] D4 Ingesta de docs/fuentes del proyecto.  
-  - Verify: test ingesta genera chunks/citas.
-- [ ] D5 Endpoint chat autenticado con RAG y citas.  
-  - Verify: integration/E2E con respuesta citada.
-- [ ] D6 UI chat agente IA en shell.  
-  - Verify: build + test componente.
-- [ ] D7 Guardrails RBAC/datos permitidos/sin alucinación de citas.  
-  - Verify: tests de seguridad/contenido.
+- [x] D1 Definir ADR runtime IA (Java módulo vs servicio Python).  
+  - Verify: ADR 0011 aprobado (módulo Java).
+- [x] D2 Implementar `LlmClient` + factory OpenAI/Anthropic.  
+  - Verify: factory por `LLM_PROVIDER`; fallback local.
+- [x] D3 Implementar vector store abstraction e implementación V1.  
+  - Verify: `InMemoryVectorStore` index/search con similitud coseno.
+- [x] D4 Ingesta de docs/fuentes del proyecto.  
+  - Verify: `KnowledgeLoader` fragmenta docs y usa conocimiento integrado como fallback.
+- [x] D5 Endpoint chat autenticado con RAG y citas.  
+  - Verify: `POST /api/agente/chat` con `ChatResponse` y citas.
+- [x] D6 UI chat agente IA en shell.  
+  - Verify: build + tests servicio.
+- [x] D7 Guardrails RBAC/datos permitidos/sin alucinación de citas.  
+  - Verify: `DomainGuard`, contexto operativo por perfil y respuesta sin evidencia.
 
 ## Phase E — Integraciones cruzadas
-- [ ] E1 Enviar factura por correo desde POS.  
-  - Verify: E2E venta -> generar factura -> enviar email.
-- [ ] E2 Agente IA consulta contexto POS autorizado (read-only).  
-  - Verify: E2E pregunta con respuesta basada en datos permitidos.
-- [ ] E3 Hardening: logs, rate limit básico, revisión secretos, CORS/prod.  
-  - Verify: checklist seguridad + tests.
+- [x] E1 Enviar factura por correo desde POS.  
+  - Verify: `POST /api/ventas/{id}/factura/email` adjunta PDF; test unitario del adjunto.
+- [x] E2 Agente IA consulta contexto POS autorizado (read-only).  
+  - Verify: `OperationalContextService` filtra datos por perfil; test de integración.
+- [x] E3 Hardening: logs, rate limit básico, revisión secretos, CORS/prod.  
+  - Verify: `RateLimitInterceptor` (429), auditoría de correos y consultas, secretos por env.

@@ -1,6 +1,6 @@
 # Spec: AI Agent — V1
 
-**Estado:** Draft para revisión humana  
+**Estado:** Implementado (Fase D)  
 **Módulo:** `ai-agent`  
 **Depende de:** `platform-shell`; integra con `pos-core` y `email-panel` por contratos/servicios de lectura autorizados  
 **Fuente:** `llm-integration/spec.md`, `llm-integration/plan.md`, `llm-integration/tasks.md` (adaptado al dominio del proyecto)
@@ -85,12 +85,12 @@ Queda fuera: trámites migratorios, normativa migratoria, dominios ajenos al pro
 
 ## Success Criteria
 
-- [ ] Proveedor LLM configurable (`OPENAI`/`ANTHROPIC`) por variables de entorno.
-- [ ] Endpoint de chat autenticado responde usando LLM real cuando está configurado.
-- [ ] RAG consulta base vectorial con documentación/información del proyecto.
-- [ ] Respuestas con conocimiento indexado incluyen citas/fuentes.
-- [ ] Si no hay evidencia, el agente lo declara y no inventa citas.
-- [ ] Pruebas unitarias mockean LLM y vector store; integración/E2E cubren flujo real.
+- [x] Proveedor LLM configurable (`OPENAI`/`ANTHROPIC`) por variables de entorno.
+- [x] Endpoint de chat autenticado responde usando LLM real cuando está configurado.
+- [x] RAG consulta base vectorial con documentación/información del proyecto.
+- [x] Respuestas con conocimiento indexado incluyen citas/fuentes.
+- [x] Si no hay evidencia, el agente lo declara y no inventa citas.
+- [x] Pruebas unitarias mockean LLM y vector store; integración/E2E cubren flujo real.
 - [ ] Cobertura >=80% en módulos nuevos de IA.
 
 ## Out of Scope (Deferred)

@@ -98,6 +98,18 @@ Responses: `200` enviado/aceptado, `400` validación, `401/403` auth/RBAC, `502`
 ### `GET /api/emails/logs` (integración plataforma)
 Listado paginado/filtrado para panel; RBAC requerido. Campos mínimos: id, to, subject, status, providerId/error, createdAt, createdBy.
 
+### `POST /api/ventas/{id}/factura/email` (integración POS, ADR 0015)
+Solo `ADMINISTRADOR`. Genera el PDF de la venta y lo adjunta al correo.
+Request:
+```json
+{
+  "to": "cliente@example.com",
+  "toName": "Nombre Cliente",
+  "message": "Mensaje opcional"
+}
+```
+Responses: `200` enviado, `400` validación, `401/403` auth/RBAC, `404` venta inexistente, `429` límite, `502` fallo SendGrid. El adjunto se limita a la factura PDF; no se aceptan archivos arbitrarios.
+
 ## Environment Variables
 
 | Variable | Requerida | Uso |
@@ -119,7 +131,7 @@ Listado paginado/filtrado para panel; RBAC requerido. Campos mínimos: id, to, s
 ## Out of Scope (Deferred)
 
 - Campañas masivas / marketing automation — V2.
-- Adjuntos y plantillas ricas complejas — V1.1/V2.
+- Adjuntos arbitrarios, plantillas ricas complejas — V2 (el PDF de factura es la excepción V1, ADR 0015).
 - Inbox/recepción de correos — V2.
 
 ## Open Questions
