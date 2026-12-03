@@ -122,3 +122,18 @@ CREATE TABLE IF NOT EXISTS email_logs (
     KEY ix_email_logs_estado (estado),
     CONSTRAINT ck_email_logs_estado CHECK (estado IN ('ENVIADO', 'FALLIDO'))
 ) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS ai_query_logs (
+    id              BIGINT       NOT NULL AUTO_INCREMENT,
+    pregunta        VARCHAR(1000) NOT NULL,
+    respuesta       VARCHAR(4000) NOT NULL,
+    proveedor       VARCHAR(40)  NOT NULL,
+    con_citas       BOOLEAN      NOT NULL,
+    citas           INT          NOT NULL,
+    perfil          VARCHAR(20)  NOT NULL,
+    usuario         VARCHAR(30)  NOT NULL,
+    fecha_creacion  DATETIME     NOT NULL,
+    PRIMARY KEY (id),
+    KEY ix_ai_query_logs_fecha (fecha_creacion),
+    KEY ix_ai_query_logs_usuario (usuario)
+) ENGINE = InnoDB;
