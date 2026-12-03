@@ -42,6 +42,17 @@ class LlmClientConfigTest {
                 });
     }
 
+    @Test
+    void seleccionaGemini() {
+        runner.withPropertyValues("app.ai.provider=gemini", "app.ai.api-key=k", "app.ai.model=gemini-2.5-flash")
+                .run(ctx -> {
+                    LlmClient client = ctx.getBean(LlmClient.class);
+                    assertThat(client).isInstanceOf(GeminiLlmClient.class);
+                    assertThat(client.proveedor()).isEqualTo("gemini");
+                    assertThat(client.configurado()).isTrue();
+                });
+    }
+
     @Configuration
     static class Props {
         @Bean

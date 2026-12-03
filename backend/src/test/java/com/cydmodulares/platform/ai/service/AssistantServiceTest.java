@@ -1,4 +1,4 @@
-﻿package com.cydmodulares.platform.ai.service;
+package com.cydmodulares.platform.ai.service;
 
 import com.cydmodulares.platform.ai.chat.dto.ChatRequest;
 import com.cydmodulares.platform.ai.chat.dto.ChatResponse;

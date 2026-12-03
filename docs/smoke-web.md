@@ -1,9 +1,40 @@
-﻿# Smoke Web - Verificación local
+﻿# Smoke Web - Verificación
 
-Fecha: 2026-12-03 (local)
+## 2026-12-03 - Smoke local real (PostgreSQL + Gemini, esta máquina)
+
+Entorno real local:
+- PostgreSQL 18 local, servicio `postgresql-x64-18`, DB `cydmodulares`, esquema aplicado desde `database/schema.sql`.
+- Backend Spring Boot en `http://localhost:8085` (`LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-2.5-flash`, SendGrid configurado vía `backend/.env` gitignored; secretos no commiteados).
+- Frontend Angular dev server `http://127.0.0.1:4300` con `apiBaseUrl` temporal a `:8085` para smoke UI; luego restaurado a `:8080`.
+
+### Resultados
+
+| Flujo | Resultado | Evidencia |
+|---|---|---|
+| Login admin API | OK | `POST /api/auth/login` 200, token JWT |
+| POS API (cat/cliente/producto/venta) | OK | Venta creada (`#10001`) con `items` |
+| Factura PDF API | OK | `GET /api/ventas/1/factura` 200, 1693 bytes |
+| Envío factura por correo API | OK | `POST /api/ventas/1/factura/email` 200 `ENVIADO`; `GET /api/emails/logs` registra `ENVIADO` |
+| Agente IA API (Gemini) | OK | `POST /api/agente/chat` grounded, `provider=gemini`, con citas |
+| Guardrail agente IA | OK | Consulta migratoria rechazada, `provider=guardrail`, `grounded=false` |
+| Login UI | OK | `smoke-panel.png` |
+| Agente IA UI | OK - respuesta Gemini con citas visibles | `smoke-agente-gemini.png` |
+| POS UI | OK | `smoke-pos-real.png` |
+| Correos UI | OK | `smoke-correos-real.png` |
+
+Capturas Playwright locales en `%TEMP%\opencode\smoke-*.png`.
+
+### Hallazgos / adaptaciones
+
+- `8080` ocupado por `httpd.exe` PID 3972; smoke real ejecutado en `8085`.
+- DB migrada a PostgreSQL en config/schema/compose; `backend/.env` contiene secretos locales y está ignorado por git.
+- Gemini integrado en runtime IA (`GeminiLlmClient`); verificación focalizada: `GeminiLlmClientTest` + `LlmClientConfigTest` 6/0, `mvn -DskipTests package` OK.
+
+## 2026-12-03 - Smoke local previo (test/H2, no despliegue real)
+
 Entorno: backend `spring-boot:test-run` perfil `test` (H2), puerto `8083`; frontend Angular dev server `127.0.0.1:4300` con `apiBaseUrl` temporal a `http://localhost:8083/api`; bootstrap admin `admin/Password123*`.
 
-## Resultados
+### Resultados
 
 | Flujo | Resultado | Evidencia |
 |---|---|---|
@@ -15,24 +46,9 @@ Entorno: backend `spring-boot:test-run` perfil `test` (H2), puerto `8083`; front
 | Panel correos UI | OK - historial muestra intentos FALLIDO con detalle SendGrid no configurado | `smoke3-correos.png` |
 | Navegación interna | OK - `/pos`, `/correos`, `/agente` por sidebar | smoke Playwright |
 
-## Verificación API previa (misma sesión backend test/H2)
+### Bloqueos históricos (resueltos/parciales)
 
-- `POST /api/auth/login` admin: OK.
-- `GET /api/agente/health`: `ok`; `POST /api/agente/chat`: grounded, provider `local-rag`, citas.
-- Flujo POS: categoría/cliente/producto/venta creados; `GET /api/ventas/{id}/factura` PDF 1691 bytes.
-- `POST /api/ventas/{id}/factura/email`: 502 esperado sin SendGrid.
-- `GET /api/emails/health`: 200.
-
-## Bloqueos para smoke en entorno real
-
-- Puerto `8080` ocupado por `httpd.exe` (PID 3972, PEMHTTPD-x64 según sesión previa).
-- MySQL local en `3306` (`mysqld.exe` PID 4920) sin credenciales conocidas en entorno; `root` sin password/root rechazado.
-- Docker Desktop no disponible (`docker ps` falla contra pipe).
-- SendGrid no configurado (`SENDGRID_API_KEY`/`SENDGRID_FROM` ausentes) - no se pudo validar envío real.
-
-## Pendiente para cierre de despliegue web real
-
-1. Liberar/definir puerto backend o proxy y CORS coherente.
-2. Proveer credenciales MySQL o levantar Docker Compose (`docker/compose.yml`).
-3. Configurar secretos: `JWT_SECRET`, bootstrap admin, `SENDGRID_*` si se prueba correo real.
-4. Repetir smoke UI/API contra entorno real y registrar evidencia.
+- Puerto `8080` ocupado por `httpd.exe` (PID 3972) - sigue ocupado; se usó `8085`.
+- MySQL local sin credenciales conocidas - resuelto migrando a PostgreSQL local existente.
+- Docker Desktop no disponible - compose actualizado a PostgreSQL, pendiente validar con Docker.
+- SendGrid no configurado - resuelto en local real vía `backend/.env` (no commiteado).

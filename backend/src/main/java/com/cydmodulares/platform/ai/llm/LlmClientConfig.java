@@ -28,6 +28,11 @@ public class LlmClientConfig {
                     modelo.isBlank() ? "claude-3-5-sonnet-latest" : modelo,
                     baseUrl.isBlank() ? "https://api.anthropic.com" : baseUrl
             );
+            case "gemini" -> new GeminiLlmClient(
+                    apiKey,
+                    modelo.isBlank() ? "gemini-2.5-flash" : modelo,
+                    baseUrl.isBlank() ? "https://generativelanguage.googleapis.com" : baseUrl
+            );
             default -> new LocalLlmClient();
         };
     }
