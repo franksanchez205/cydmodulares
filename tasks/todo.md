@@ -3,9 +3,9 @@
 Estado: Draft. Ejecutar en orden; no avanzar de fase sin verificación.
 
 ## Phase 0 — Aprobación (humana)
-- [ ] T0.1 Revisar `docs/capability-map.md` y aprobar límites de módulos.  
+- [x] T0.1 Revisar `docs/capability-map.md` y aprobar límites de módulos.  
   - Verify: comentario/aprobación explícita del usuario.
-- [ ] T0.2 Cerrar Open Questions críticas de specs (`platform-shell`, `pos-core`, `email-panel`, `ai-agent`).  
+- [x] T0.2 Cerrar Open Questions críticas de specs (`platform-shell`, `pos-core`, `email-panel`, `ai-agent`).  
   - Verify: preguntas resueltas en specs o ADRs.
 
 ## Phase A — Platform Shell
