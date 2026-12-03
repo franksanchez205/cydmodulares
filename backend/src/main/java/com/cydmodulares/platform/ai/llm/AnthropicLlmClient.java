@@ -15,10 +15,14 @@ public class AnthropicLlmClient implements LlmClient {
     private final RestClient restClient;
 
     public AnthropicLlmClient(String apiKey, String model, String baseUrl) {
+        this(apiKey, model, RestClient.builder().baseUrl(baseUrl).build());
+    }
+
+    AnthropicLlmClient(String apiKey, String model, RestClient restClient) {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.model = model;
-        this.baseUrl = baseUrl;
-        this.restClient = RestClient.builder().baseUrl(baseUrl).build();
+        this.baseUrl = "";
+        this.restClient = restClient;
     }
 
     @Override
