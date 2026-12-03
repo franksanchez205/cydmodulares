@@ -6,6 +6,7 @@ import com.sendgrid.Request;
 import com.sendgrid.Response;
 import com.sendgrid.SendGrid;
 import com.sendgrid.helpers.mail.Mail;
+import com.sendgrid.helpers.mail.objects.Attachments;
 import com.sendgrid.helpers.mail.objects.Content;
 import com.sendgrid.helpers.mail.objects.Email;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,6 +42,12 @@ public class SendGridEmailSender implements EmailSender {
         Email to = new Email(mensaje.destinatario(), mensaje.nombreDestinatario());
         Content content = new Content("text/html", mensaje.contenido());
         Mail mail = new Mail(from, mensaje.asunto(), to, content);
+        for (EmailSender.Adjunto adjunto : mensaje.adjuntos()) {
+            mail.addAttachments(new Attachments.Builder(adjunto.nombreArchivo(), adjunto.contenidoBase64())
+                    .withType(adjunto.tipoContenido())
+                    .withDisposition("attachment")
+                    .build());
+        }
 
         Request request = new Request();
         try {

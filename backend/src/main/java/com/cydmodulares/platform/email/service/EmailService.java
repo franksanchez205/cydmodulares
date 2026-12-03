@@ -24,12 +24,17 @@ public class EmailService {
     }
 
     public EmailResponse enviar(EmailRequest request, String creadoPor) {
+        return enviar(request, List.of(), creadoPor);
+    }
+
+    public EmailResponse enviar(EmailRequest request, List<EmailSender.Adjunto> adjuntos, String creadoPor) {
         String contenido = sanitizer.sanitizar(request.message());
         EmailSender.MensajeEmail mensaje = new EmailSender.MensajeEmail(
                 request.to().trim(),
                 request.toName().trim(),
                 request.subject().trim(),
-                contenido
+                contenido,
+                adjuntos == null ? List.of() : List.copyOf(adjuntos)
         );
 
         try {

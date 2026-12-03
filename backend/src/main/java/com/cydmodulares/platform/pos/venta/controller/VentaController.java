@@ -2,8 +2,11 @@ package com.cydmodulares.platform.pos.venta.controller;
 
 import com.cydmodulares.platform.pos.venta.dto.VentaRequest;
 import com.cydmodulares.platform.pos.venta.dto.VentaResponse;
+import com.cydmodulares.platform.pos.venta.dto.FacturaEmailRequest;
 import com.cydmodulares.platform.pos.venta.service.VentaService;
+import com.cydmodulares.platform.pos.factura.service.FacturaEmailService;
 import com.cydmodulares.platform.pos.factura.service.FacturaService;
+import com.cydmodulares.platform.email.dto.EmailResponse;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
@@ -29,10 +32,16 @@ public class VentaController {
 
     private final VentaService ventaService;
     private final FacturaService facturaService;
+    private final FacturaEmailService facturaEmailService;
 
-    public VentaController(VentaService ventaService, FacturaService facturaService) {
+    public VentaController(
+            VentaService ventaService,
+            FacturaService facturaService,
+            FacturaEmailService facturaEmailService
+    ) {
         this.ventaService = ventaService;
         this.facturaService = facturaService;
+        this.facturaEmailService = facturaEmailService;
     }
 
     @GetMapping
@@ -80,5 +89,15 @@ public class VentaController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"factura-" + venta.codigo() + ".pdf\"")
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdf);
+    }
+
+    @PostMapping("/{id}/factura/email")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public ResponseEntity<EmailResponse> enviarFactura(
+            @PathVariable Long id,
+            @Valid @RequestBody FacturaEmailRequest request,
+            org.springframework.security.core.Authentication authentication
+    ) {
+        return ResponseEntity.ok(facturaEmailService.enviar(id, request, authentication.getName()));
     }
 }
