@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { CurrencyPipe, SlicePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { mensajeDeError } from '../../../core/api/api-error';
@@ -8,7 +8,7 @@ import { Categoria, CategoriasService, Producto, ProductosService } from '../../
 
 @Component({
   selector: 'app-productos-panel',
-  imports: [ReactiveFormsModule, SlicePipe, CurrencyPipe],
+  imports: [ReactiveFormsModule, CurrencyPipe],
   templateUrl: './productos.panel.html',
   styleUrls: ['../pos-panel.scss', './productos.panel.scss'],
 })
@@ -25,6 +25,7 @@ export class ProductosPanel {
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
   readonly filtro = signal('');
+  readonly modoPrecio = signal<'margen' | 'manual'>('margen');
   readonly formVisible = signal(false);
   readonly editando = signal<Producto | null>(null);
 
@@ -53,8 +54,8 @@ export class ProductosPanel {
     imagen: [''],
     stock: [0, [Validators.required, Validators.min(0)]],
     precioCompra: [0, [Validators.required, Validators.min(0)]],
-    precioVenta: [0],
-    porcentajeMargen: [40],
+    precioVenta: [0, [Validators.min(0)]],
+    porcentajeMargen: [40, [Validators.min(0), Validators.max(1000)]],
   });
 
   constructor() {
@@ -91,6 +92,7 @@ export class ProductosPanel {
       precioVenta: 0,
       porcentajeMargen: 40,
     });
+    this.cambiarModoPrecio('margen');
     this.error.set(null);
     this.aviso.set(null);
     this.formVisible.set(true);
@@ -108,9 +110,23 @@ export class ProductosPanel {
       precioVenta: producto.precioVenta,
       porcentajeMargen: producto.margen,
     });
+    this.cambiarModoPrecio('manual');
     this.error.set(null);
     this.aviso.set(null);
     this.formVisible.set(true);
+  }
+
+  cambiarModoPrecio(modo: 'margen' | 'manual'): void {
+    this.modoPrecio.set(modo);
+    const venta = this.formulario.controls.precioVenta;
+    const margen = this.formulario.controls.porcentajeMargen;
+    if (modo === 'margen') {
+      margen.enable();
+      venta.disable();
+    } else {
+      venta.enable();
+      margen.disable();
+    }
   }
 
   cerrar(): void {
@@ -121,10 +137,12 @@ export class ProductosPanel {
   guardar(): void {
     if (this.formulario.invalid || this.guardando()) {
       this.formulario.markAllAsTouched();
+      this.enfocarPrimerError();
       return;
     }
 
     const valores = this.formulario.getRawValue();
+    const porMargen = this.modoPrecio() === 'margen';
     const request: Record<string, unknown> = {
       categoriaId: Number(valores.categoriaId),
       codigo: valores.codigo.trim() || null,
@@ -132,8 +150,8 @@ export class ProductosPanel {
       imagen: valores.imagen.trim() || null,
       stock: Number(valores.stock),
       precioCompra: Number(valores.precioCompra),
-      precioVenta: Number(valores.precioVenta) > 0 ? Number(valores.precioVenta) : null,
-      porcentajeMargen: Number(valores.porcentajeMargen),
+      precioVenta: porMargen ? null : Number(valores.precioVenta),
+      porcentajeMargen: porMargen ? Number(valores.porcentajeMargen) : null,
     };
 
     const enEdicion = this.editando();
@@ -170,5 +188,22 @@ export class ProductosPanel {
       },
       error: (respuesta) => this.error.set(mensajeDeError(respuesta)),
     });
+  }
+
+  private enfocarPrimerError(): void {
+    const ids: Record<string, string> = {
+      categoriaId: 'producto-categoria',
+      descripcion: 'producto-descripcion',
+      codigo: 'producto-codigo',
+      stock: 'producto-stock',
+      precioCompra: 'producto-compra',
+      precioVenta: 'producto-venta',
+      porcentajeMargen: 'producto-margen',
+      imagen: 'producto-imagen',
+    };
+    const primero = Object.keys(ids).find((campo) => this.formulario.get(campo)?.invalid);
+    if (primero) {
+      document.getElementById(ids[primero])?.focus();
+    }
   }
 }

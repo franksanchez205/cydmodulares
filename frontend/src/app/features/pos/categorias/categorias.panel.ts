@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { SlicePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { mensajeDeError } from '../../../core/api/api-error';
@@ -9,7 +9,7 @@ import { Categoria, CategoriasService } from '../../../core/pos/pos.service';
 
 @Component({
   selector: 'app-categorias-panel',
-  imports: [ReactiveFormsModule, SlicePipe],
+  imports: [ReactiveFormsModule, DatePipe],
   templateUrl: './categorias.panel.html',
   styleUrls: ['../pos-panel.scss', './categorias.panel.scss'],
 })

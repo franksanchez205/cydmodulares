@@ -46,10 +46,10 @@ public class OperationalContextService {
         int stock = productos.stream().mapToInt(Producto::getStock).sum();
         long stockBajo = productos.stream().filter(producto -> producto.getStock() <= 3).count();
 
-        StringBuilder texto = new StringBuilder("Datos operativos en vivo, solo lectura:\n");
-        texto.append("- Productos registrados: ").append(productos.size())
-                .append(". Unidades en stock: ").append(stock)
-                .append(". Productos con stock bajo (3 o menos): ").append(stockBajo).append(".\n");
+        StringBuilder texto = new StringBuilder("Datos operativos en vivo, solo lectura. ");
+        texto.append("Productos registrados: ").append(productos.size())
+                .append(", con ").append(stock).append(" unidades en stock y ")
+                .append(stockBajo).append(" con stock bajo (3 o menos).\n");
 
         if ("ADMINISTRADOR".equals(perfil) || "VENDEDOR".equals(perfil)) {
             List<Venta> ventas = ventaRepository.findAll();
@@ -60,21 +60,22 @@ public class OperationalContextService {
             BigDecimal ingreso = confirmadas.stream()
                     .map(Venta::getTotal)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
-            texto.append("- Ventas confirmadas: ").append(confirmadas.size())
-                    .append(", de ").append(ventas.size()).append(" registradas. Unidades vendidas: ")
-                    .append(unidades).append(". Ingreso confirmado: ").append(ingreso.toPlainString()).append(".\n");
+            texto.append("Ventas confirmadas: ").append(confirmadas.size())
+                    .append(" de ").append(ventas.size()).append(" registradas, con ")
+                    .append(unidades).append(" unidades vendidas e ingreso confirmado de ")
+                    .append(ingreso.toPlainString()).append(".\n");
         }
 
         if ("ADMINISTRADOR".equals(perfil)) {
-            texto.append("- Clientes registrados: ").append(clienteRepository.count()).append(".\n");
+            texto.append("Clientes registrados: ").append(clienteRepository.count()).append(".\n");
         }
 
         if ("ADMINISTRADOR".equals(perfil) || "ESPECIAL".equals(perfil)) {
             long fallidos = emailLogRepository.findAll().stream()
                     .filter(log -> log.getEstado() == EstadoEmail.FALLIDO)
                     .count();
-            texto.append("- Correos registrados: ").append(emailLogRepository.count())
-                    .append(". Fallidos: ").append(fallidos).append(".\n");
+            texto.append("Correos registrados: ").append(emailLogRepository.count())
+                    .append(", con ").append(fallidos).append(" fallidos.\n");
         }
 
         return texto.toString();

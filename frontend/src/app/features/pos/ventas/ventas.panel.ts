@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -32,6 +32,8 @@ export class VentasPanel {
   private readonly clientesService = inject(ClientesService);
   private readonly productosService = inject(ProductosService);
   private readonly auth = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
+  private origenFoco: HTMLElement | null = null;
 
   readonly ventas = signal<Venta[]>([]);
   readonly clientes = signal<Cliente[]>([]);
@@ -76,6 +78,10 @@ export class VentasPanel {
   constructor() {
     this.cargarCatalogos();
     this.cargarVentas();
+    this.destroyRef.onDestroy(() => {
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
+    });
   }
 
   cargarCatalogos(): void {
@@ -205,6 +211,7 @@ export class VentasPanel {
   abrirCorreoFactura(venta: Venta): void {
     this.error.set(null);
     this.aviso.set(null);
+    this.origenFoco = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.ventaCorreo.set(venta);
     const cliente = this.clientes().find((c) => c.id === venta.clienteId);
     this.formCorreoFactura.reset({
@@ -212,10 +219,22 @@ export class VentasPanel {
       toName: cliente?.nombre ?? venta.cliente,
       message: '',
     });
+    const anchoBarra = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.paddingRight = anchoBarra > 0 ? `${anchoBarra}px` : '';
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => document.getElementById('factura-email')?.focus());
   }
 
   cerrarCorreoFactura(): void {
     this.ventaCorreo.set(null);
+    this.liberarModal();
+  }
+
+  private liberarModal(): void {
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+    this.origenFoco?.focus({ preventScroll: true });
+    this.origenFoco = null;
   }
 
   enviarFactura(): void {
@@ -240,6 +259,7 @@ export class VentasPanel {
         next: (respuesta) => {
           this.enviandoFactura.set(false);
           this.ventaCorreo.set(null);
+          this.liberarModal();
           this.aviso.set(respuesta.message || `Factura #${venta.codigo} enviada.`);
         },
         error: (respuesta) => {

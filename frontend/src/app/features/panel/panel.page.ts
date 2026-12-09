@@ -42,28 +42,28 @@ export class PanelPage {
 
   readonly accesos: AccesoRapido[] = [
     {
-      numero: '01',
+      numero: '02',
       titulo: 'Punto de venta',
       descripcion: 'Categorías, productos, clientes y ventas con factura.',
       ruta: '/pos',
       disponible: true,
     },
     {
-      numero: '02',
+      numero: '03',
       titulo: 'Panel de correos',
       descripcion: 'Envío de correos con historial y estado de entrega.',
       ruta: '/correos',
       disponible: true,
     },
     {
-      numero: '03',
+      numero: '04',
       titulo: 'Agente del proyecto',
       descripcion: 'Consultas sobre la operación y la documentación del sistema.',
       ruta: '/agente',
       disponible: true,
     },
     {
-      numero: '04',
+      numero: '05',
       titulo: 'Usuarios y permisos',
       descripcion: 'Altas, edición, activación y baja lógica de cuentas.',
       ruta: '/usuarios',

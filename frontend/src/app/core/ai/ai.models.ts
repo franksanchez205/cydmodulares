@@ -8,6 +8,7 @@ export interface MensajeHistorial {
 export interface ChatRequest {
   message: string;
   historial: MensajeHistorial[];
+  buscarWeb?: boolean;
 }
 
 export interface SourceCitation {
@@ -22,4 +23,17 @@ export interface ChatResponse {
   citations: SourceCitation[];
   provider: string;
   grounded: boolean;
+}
+
+export interface ResumenEjecutivoRequest {
+  desde: string;
+  hasta: string;
+}
+
+export interface ResumenEjecutivoResponse {
+  periodo: string;
+  resumen: string;
+  consolidado: string;
+  analisis: string;
+  proveedor: string;
 }

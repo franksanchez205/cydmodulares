@@ -3,8 +3,13 @@ package com.cydmodulares.platform.pos.producto;
 import com.cydmodulares.platform.auth.dto.LoginRequest;
 import com.cydmodulares.platform.pos.categoria.model.Categoria;
 import com.cydmodulares.platform.pos.categoria.repository.CategoriaRepository;
+import com.cydmodulares.platform.pos.cliente.model.Cliente;
+import com.cydmodulares.platform.pos.cliente.repository.ClienteRepository;
 import com.cydmodulares.platform.pos.producto.model.Producto;
 import com.cydmodulares.platform.pos.producto.repository.ProductoRepository;
+import com.cydmodulares.platform.pos.venta.model.DetalleVenta;
+import com.cydmodulares.platform.pos.venta.model.EstadoVenta;
+import com.cydmodulares.platform.pos.venta.model.Venta;
 import com.cydmodulares.platform.pos.venta.repository.VentaRepository;
 import com.cydmodulares.platform.users.model.Perfil;
 import com.cydmodulares.platform.users.model.Usuario;
@@ -22,6 +27,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -39,6 +45,7 @@ class ProductoControllerTest {
     @Autowired CategoriaRepository categoriaRepository;
     @Autowired ProductoRepository productoRepository;
     @Autowired VentaRepository ventaRepository;
+    @Autowired ClienteRepository clienteRepository;
     @Autowired PasswordEncoder passwordEncoder;
 
     private Categoria categoria;
@@ -47,6 +54,7 @@ class ProductoControllerTest {
     void setUp() {
         ventaRepository.deleteAll();
         productoRepository.deleteAll();
+        clienteRepository.deleteAll();
         categoriaRepository.deleteAll();
         usuarioRepository.deleteAll();
         usuarioRepository.save(usuario("admin", Perfil.ADMINISTRADOR));
@@ -105,6 +113,22 @@ class ProductoControllerTest {
     }
 
     @Test
+    void normalizaCodigoYDetectaDuplicadoSinDistinguirMayusculas() throws Exception {
+        mockMvc.perform(post("/api/productos")
+                        .header("Authorization", bearer("admin"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(productoJson("abc-01", "Normalizado", "10000", null)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.codigo").value("ABC-01"));
+
+        mockMvc.perform(post("/api/productos")
+                        .header("Authorization", bearer("admin"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(productoJson("Abc-01", "Duplicado", "10000", null)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void vendedorNoPuedeCrearProducto() throws Exception {
         mockMvc.perform(post("/api/productos")
                         .header("Authorization", bearer("vendedor"))
@@ -150,6 +174,27 @@ class ProductoControllerTest {
                 .andExpect(status().isConflict());
     }
 
+    @Test
+    void noSePuedeEliminarProductoConDetalleAunqueVentasSeaCero() throws Exception {
+        Producto producto = productoRepository.save(producto("ANULADO01"));
+        Cliente cliente = clienteRepository.save(cliente());
+        Usuario vendedor = usuarioRepository.findByUsuario("admin").orElseThrow();
+
+        Venta venta = new Venta();
+        venta.setCodigo(90001L);
+        venta.setCliente(cliente);
+        venta.setVendedor(vendedor);
+        venta.setMetodoPago("Efectivo");
+        venta.setEstado(EstadoVenta.ANULADA);
+        venta.agregarDetalle(new DetalleVenta(producto, 1, new BigDecimal("14000.00")));
+        venta.calcularTotales(new BigDecimal("19"));
+        ventaRepository.save(venta);
+
+        mockMvc.perform(delete("/api/productos/{id}", producto.getId())
+                        .header("Authorization", bearer("admin")))
+                .andExpect(status().isConflict());
+    }
+
     private String productoJson(String codigo, String descripcion, String precioCompra, String precioVenta) {
         return """
                 {
@@ -178,6 +223,17 @@ class ProductoControllerTest {
         producto.setPrecioCompra(new BigDecimal("10000.00"));
         producto.setPrecioVenta(new BigDecimal("14000.00"));
         return producto;
+    }
+
+    private Cliente cliente() {
+        Cliente cliente = new Cliente();
+        cliente.setNombre("Cliente Prueba");
+        cliente.setDocumento("900000001");
+        cliente.setEmail("cliente@example.com");
+        cliente.setTelefono("3001234567");
+        cliente.setDireccion("Calle 1");
+        cliente.setFechaNacimiento(LocalDate.of(1990, 1, 1));
+        return cliente;
     }
 
     private Usuario usuario(String username, Perfil perfil) {

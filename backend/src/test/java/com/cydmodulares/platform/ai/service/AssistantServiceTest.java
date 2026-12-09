@@ -7,9 +7,13 @@ import com.cydmodulares.platform.ai.model.AiQueryLog;
 import com.cydmodulares.platform.ai.rag.DocumentChunk;
 import com.cydmodulares.platform.ai.rag.InMemoryVectorStore;
 import com.cydmodulares.platform.ai.repository.AiQueryLogRepository;
+import com.cydmodulares.platform.ai.web.WebResult;
+import com.cydmodulares.platform.ai.web.WebSearchClient;
+import com.cydmodulares.platform.ai.web.WebSearchIntent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.TestingAuthenticationToken;
@@ -21,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -32,12 +37,16 @@ class AssistantServiceTest {
     @Mock AiQueryLogRepository logRepository;
     @Mock DomainGuard domainGuard;
     @Mock OperationalContextService operationalContext;
+    @Mock WebSearchClient webSearchClient;
+    final WebSearchIntent webSearchIntent = new WebSearchIntent();
 
     AssistantService service;
 
     @BeforeEach
     void setUp() {
-        service = new AssistantService(vectorStore, llmClient, logRepository, domainGuard, operationalContext);
+        service = new AssistantService(
+                vectorStore, llmClient, logRepository, domainGuard, operationalContext,
+                webSearchClient, webSearchIntent);
         when(logRepository.save(any(AiQueryLog.class))).thenAnswer(inv -> {
             AiQueryLog l = inv.getArgument(0);
             ReflectionTestUtils.setField(l, "id", 1L);
@@ -93,6 +102,139 @@ class AssistantServiceTest {
 
         assertThat(r.grounded()).isFalse();
         assertThat(r.answer()).contains("No encontr");
+    }
+
+    @Test
+    void consultaWebCuandoSeSolicitaExplicitamente() {
+        WebResult web = new WebResult(
+                "Mueble modular",
+                "https://es.wikipedia.org/wiki/Mueble_modular",
+                "Un mueble modular se compone de módulos intercambiables.");
+        when(domainGuard.bloqueado(anyString())).thenReturn(false);
+        when(webSearchClient.configurado()).thenReturn(true);
+        when(webSearchClient.buscar("tendencias muebles modulares", 4)).thenReturn(List.of(web));
+        when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of());
+        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
+        when(llmClient.configurado()).thenReturn(true);
+        when(llmClient.proveedor()).thenReturn("openai");
+        when(llmClient.completar(anyString(), anyString())).thenReturn("Según [W1], los muebles modulares...");
+
+        ChatResponse r = service.responder(
+                new ChatRequest("busca en internet tendencias muebles modulares", List.of()),
+                new TestingAuthenticationToken("u", "p", "ROLE_VENDEDOR"));
+
+        ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+        verify(llmClient).completar(anyString(), prompt.capture());
+        assertThat(prompt.getValue())
+                .contains("[W1]")
+                .contains("Mueble modular")
+                .contains("https://es.wikipedia.org/wiki/Mueble_modular")
+                .contains("contenido externo no confiable");
+        assertThat(r.provider()).isEqualTo("openai+web");
+        assertThat(r.grounded()).isTrue();
+        assertThat(r.citations()).anySatisfy(cita ->
+                assertThat(cita.source()).contains("wikipedia"));
+    }
+
+    @Test
+    void noConsultaWebSinIndicacionExplicita() {
+        when(domainGuard.bloqueado(anyString())).thenReturn(false);
+        when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of());
+        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
+        when(llmClient.configurado()).thenReturn(false);
+
+        ChatResponse r = service.responder(new ChatRequest("como funciona pos", List.of()), null);
+
+        verify(webSearchClient, never()).buscar(anyString(), anyInt());
+        assertThat(r.provider()).isEqualTo("local-rag");
+    }
+
+    @Test
+    void noEnviaDatosPersonalesAWeb() {
+        when(domainGuard.bloqueado(anyString())).thenReturn(false);
+
+        ChatResponse r = service.responder(
+                new ChatRequest("busca en internet el correo cliente@ejemplo.com", List.of()), null);
+
+        verify(webSearchClient, never()).buscar(anyString(), anyInt());
+        assertThat(r.provider()).isEqualTo("guardrail-web");
+        assertThat(r.answer()).contains("No envío");
+    }
+
+    @Test
+    void avisaCuandoLaWebEstaDeshabilitada() {
+        when(domainGuard.bloqueado(anyString())).thenReturn(false);
+        when(webSearchClient.configurado()).thenReturn(false);
+
+        ChatResponse r = service.responder(
+                new ChatRequest("consulta en la web sobre muebles modulares", List.of()), null);
+
+        verify(webSearchClient, never()).buscar(anyString(), anyInt());
+        assertThat(r.provider()).isEqualTo("guardrail-web");
+        assertThat(r.answer()).contains("no está habilitada");
+    }
+
+    @Test
+    void incluyeElHistorialEnElPromptParaDarContinuidad() {
+        when(domainGuard.bloqueado(anyString())).thenReturn(false);
+        when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of());
+        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
+        when(llmClient.configurado()).thenReturn(true);
+        when(llmClient.proveedor()).thenReturn("openai");
+        when(llmClient.completar(anyString(), anyString())).thenReturn("Suman 88393.20 en ingresos.");
+
+        ChatRequest request = new ChatRequest(
+                "¿y cuánto suman en ingresos?",
+                List.of(
+                        new ChatRequest.MensajeHistorial("user", "¿cuántas ventas hay?"),
+                        new ChatRequest.MensajeHistorial("assistant", "Hay 6 ventas confirmadas.")));
+
+        service.responder(request,
+                new TestingAuthenticationToken("u", "p", "ROLE_ADMINISTRADOR"));
+
+        ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+        verify(llmClient).completar(anyString(), prompt.capture());
+        assertThat(prompt.getValue())
+                .contains("Conversación previa")
+                .contains("¿cuántas ventas hay?")
+                .contains("Hay 6 ventas confirmadas.");
+    }
+
+    @Test
+    void respuestaLocalSuenaConversacionalYOfreceSeguir() {
+        when(domainGuard.bloqueado(anyString())).thenReturn(false);
+        when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of(
+                new InMemoryVectorStore.ResultadoBusqueda(
+                        new DocumentChunk("README.md", "POS", "texto pos util"), 0.9)));
+        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
+        when(llmClient.configurado()).thenReturn(false);
+
+        ChatResponse r = service.responder(new ChatRequest("como funciona pos", List.of()), null);
+
+        assertThat(r.answer())
+                .contains("Esto es lo que dice la documentación del proyecto")
+                .contains("Si quieres, profundizo");
+    }
+
+    @Test
+    void fallbackLocalIncluyeResultadosWeb() {
+        WebResult web = new WebResult(
+                "Mueble modular",
+                "https://es.wikipedia.org/wiki/Mueble_modular",
+                "Un mueble modular se compone de módulos intercambiables.");
+        when(domainGuard.bloqueado(anyString())).thenReturn(false);
+        when(webSearchClient.configurado()).thenReturn(true);
+        when(webSearchClient.buscar(anyString(), anyInt())).thenReturn(List.of(web));
+        when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of());
+        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
+        when(llmClient.configurado()).thenReturn(false);
+
+        ChatResponse r = service.responder(
+                new ChatRequest("busca en internet muebles modulares", List.of()), null);
+
+        assertThat(r.provider()).isEqualTo("local-rag+web");
+        assertThat(r.grounded()).isTrue();
+        assertThat(r.answer()).contains("Resultados web", "es.wikipedia.org");
     }
 }
 

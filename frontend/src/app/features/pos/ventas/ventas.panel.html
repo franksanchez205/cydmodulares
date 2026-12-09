@@ -66,6 +66,7 @@
             id="venta-cantidad"
             type="number"
             min="1"
+            inputmode="numeric"
             [value]="cantidad()"
             (input)="cantidad.set(+$any($event.target).value)"
           />
@@ -87,6 +88,7 @@
                 class="linea-cantidad"
                 type="number"
                 min="1"
+                inputmode="numeric"
                 [max]="linea.producto.stock"
                 [value]="linea.cantidad"
                 (change)="cambiarCantidad(linea.producto.id, $any($event.target).value)"
@@ -116,22 +118,24 @@
       <div class="listado-cabecera">
         <h3 id="titulo-historial">Historial de ventas</h3>
         <div class="filtro-fechas">
-          <label class="sr-only" for="fecha-inicial">Desde</label>
-          <input
-            id="fecha-inicial"
-            type="date"
-            [value]="filtroFechaInicial()"
-            (change)="filtroFechaInicial.set($any($event.target).value)"
-            aria-label="Fecha inicial"
-          />
-          <label class="sr-only" for="fecha-final">Hasta</label>
-          <input
-            id="fecha-final"
-            type="date"
-            [value]="filtroFechaFinal()"
-            (change)="filtroFechaFinal.set($any($event.target).value)"
-            aria-label="Fecha final"
-          />
+          <div class="campo-fecha">
+            <label for="fecha-inicial">Desde</label>
+            <input
+              id="fecha-inicial"
+              type="date"
+              [value]="filtroFechaInicial()"
+              (change)="filtroFechaInicial.set($any($event.target).value)"
+            />
+          </div>
+          <div class="campo-fecha">
+            <label for="fecha-final">Hasta</label>
+            <input
+              id="fecha-final"
+              type="date"
+              [value]="filtroFechaFinal()"
+              (change)="filtroFechaFinal.set($any($event.target).value)"
+            />
+          </div>
           <button class="btn btn-secondary" type="button" (click)="cargarVentas()">Filtrar</button>
         </div>
       </div>
@@ -139,10 +143,16 @@
       @if (cargando()) {
         <p class="vacio" role="status">Cargando ventas…</p>
       } @else if (ventas().length === 0) {
-        <p class="vacio">Aún no hay ventas registradas.</p>
+        <p class="vacio">Aún no hay ventas. Registra la primera desde el formulario.</p>
       } @else {
-        <div class="tabla-envoltura">
+        <div
+          class="tabla-envoltura"
+          role="region"
+          aria-label="Historial de ventas"
+          tabindex="0"
+        >
           <table>
+            <caption class="sr-only">Historial de ventas</caption>
             <thead>
               <tr>
                 <th scope="col">Factura</th>
@@ -195,7 +205,14 @@
   </div>
 
   @if (ventaCorreo(); as venta) {
-    <div class="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="titulo-correo-factura">
+    <div
+      class="modal-fondo"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-correo-factura"
+      tabindex="-1"
+      (keydown.escape)="enviandoFactura() || cerrarCorreoFactura()"
+    >
       <section class="tarjeta modal">
         <div class="modal-cabecera">
           <h3 id="titulo-correo-factura">Enviar factura #{{ venta.codigo }}</h3>

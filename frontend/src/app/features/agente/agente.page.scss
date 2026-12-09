@@ -15,7 +15,7 @@
 }
 
 .agente-cabecera h1 {
-  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
   margin: 0.3rem 0 0.5rem;
 }
 
@@ -24,6 +24,85 @@
   max-width: 68ch;
   color: var(--ink-soft);
   font-size: 14px;
+}
+
+.resumen-ejecutivo {
+  padding: 1.1rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.resumen-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.resumen-cabecera h2 {
+  margin: 0.2rem 0 0.35rem;
+  font-size: 1.25rem;
+}
+
+.resumen-cabecera p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.resumen-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.resumen-form label {
+  flex: 0 1 145px;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 11.5px;
+}
+
+.resumen-form input {
+  padding: 0.45rem 0.6rem;
+  font-size: 13px;
+}
+
+.resumen-form .btn {
+  min-height: 38px;
+}
+
+.resumen-resultado {
+  display: grid;
+  gap: 0.6rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.85rem;
+}
+
+.resumen-resultado header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.resumen-resultado details {
+  border-top: 1px dashed var(--line);
+  padding-top: 0.5rem;
+}
+
+.resumen-resultado summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.resumen-resultado details p {
+  margin: 0.5rem 0 0;
 }
 
 .conversacion {
@@ -122,6 +201,11 @@
   gap: 0.6rem;
 }
 
+.compositor:has(textarea:focus-visible) {
+  outline: 2px solid var(--copper);
+  outline-offset: 1px;
+}
+
 .compositor textarea {
   border: 0;
   background: transparent;
@@ -135,8 +219,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  flex-wrap: wrap;
   border-top: 1px solid var(--line);
   padding-top: 0.6rem;
+}
+
+.web-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 12px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.web-toggle input {
+  accent-color: var(--copper);
+  width: 15px;
+  height: 15px;
 }
 
 .nota {

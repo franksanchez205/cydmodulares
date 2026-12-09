@@ -9,6 +9,7 @@ export interface Usuario {
   id: number;
   nombre: string;
   usuario: string;
+  email: string | null;
   perfil: Perfil;
   estado: number;
   foto: string | null;
@@ -19,12 +20,14 @@ export interface Usuario {
 export interface UsuarioRequest {
   nombre: string;
   usuario: string;
+  email: string;
   password: string;
   perfil: Perfil;
 }
 
 export interface UsuarioUpdateRequest {
   nombre: string;
+  email: string | null;
   password: string | null;
   perfil: Perfil;
 }

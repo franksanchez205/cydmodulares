@@ -75,3 +75,18 @@ Estado: Draft. Ejecutar en orden; no avanzar de fase sin verificación.
   - Verify: `OperationalContextService` filtra datos por perfil; test de integración.
 - [x] E3 Hardening: logs, rate limit básico, revisión secretos, CORS/prod.  
   - Verify: `RateLimitInterceptor` (429), auditoría de correos y consultas, secretos por env.
+
+## Phase F — Despliegue (Cloudflare Pages + Render + SendGrid)
+- [x] F1 Dockerfile multi-stage backend-only para Render (contexto raíz, puerto dinámico).  
+  - Verify: `Dockerfile`, `.dockerignore`, `server.port=${PORT:8080}`.
+- [x] F2 Blueprint `render.yaml` con web service Docker, PostgreSQL y variables de entorno.  
+  - Verify: health check `/api/emails/health`, `DB_HOST`/`DB_PORT`/`DB_NAME` desde la base, esquema aplicado una vez.  
+  - Verify: `psql "<external-connection-string>" -f database/schema.sql`.
+- [x] F3 Configuración de Cloudflare Pages para la SPA Angular.  
+  - Verify: `frontend/public/_redirects`, `_headers`, `wrangler.toml`, `environment.ts` apuntando a Render.
+- [x] F4 Documentar arquitectura, diagrama de flujo y 5 principios clave.  
+  - Verify: `docs/deployment.md`.
+- [ ] F5 Crear servicios reales en Render y Cloudflare, aplicar el esquema, cargar secretos y cerrar CORS.  
+  - Verify: cuentas conectadas a GitHub; `curl /api/emails/health` 200; login UI productivo.
+- [ ] F6 Smoke productivo E2E (login, POS, factura, correo, agente).  
+  - Verify: flujos completos en `https://<proyecto>.pages.dev` con backend Render.

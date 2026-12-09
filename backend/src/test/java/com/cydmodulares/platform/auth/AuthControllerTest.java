@@ -51,6 +51,15 @@ class AuthControllerTest {
     }
 
     @Test
+    void loginConJsonMalformadoDevuelve400() throws Exception {
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"usuario\": "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Cuerpo de la solicitud inválido"));
+    }
+
+    @Test
     void loginCredencialesInvalidasDevuelve401() throws Exception {
         var request = new LoginRequest("admin", "wrong");
 

@@ -32,10 +32,16 @@
   box-sizing: border-box;
 }
 
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
 html,
 body {
   margin: 0;
   min-height: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -60,6 +66,16 @@ h3 {
   letter-spacing: -0.01em;
   line-height: 1.15;
   margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--copper-wash);
+  color: var(--ink);
 }
 
 a {
@@ -71,6 +87,17 @@ a {
 :focus-visible {
   outline: 2px solid var(--copper);
   outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+a,
+button,
+.btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(180, 83, 9, 0.18);
 }
 
 button,
@@ -98,6 +125,15 @@ textarea:hover {
   border-color: var(--ink-muted);
 }
 
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: rgba(23, 21, 18, 0.045);
+  border-color: var(--line);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
 input:focus,
 select:focus,
 textarea:focus {
@@ -108,12 +144,16 @@ textarea:focus {
 
 label {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--ink-soft);
   margin-bottom: 0.35rem;
+}
+
+::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
 }
 
 .btn {
@@ -121,6 +161,7 @@ label {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 2.35rem;
   border: 1px solid transparent;
   border-radius: var(--radius);
   padding: 0.6rem 1rem;
@@ -249,7 +290,21 @@ label {
   border: 0;
 }
 
+@media (pointer: coarse) {
+  .btn {
+    min-height: 2.75rem;
+  }
+
+  .acciones .btn {
+    min-height: 2.35rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {

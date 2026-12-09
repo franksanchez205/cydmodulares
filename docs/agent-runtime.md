@@ -7,7 +7,8 @@ contratos expone y qué límites aplica en V1.
 
 | Método | Ruta | RBAC | Descripción |
 |---|---|---|---|
-| `POST` | `/api/agente/chat` | Admin, Especial, Vendedor | Responde una pregunta con RAG, citas y auditoría. |
+| `POST` | `/api/agente/chat` | Admin, Especial, Vendedor | Conversa con RAG, citas y auditoría; mantiene el hilo con el historial y consulta la web si el usuario lo pide explícitamente. |
+| `POST` | `/api/agente/resumen-ejecutivo` | Admin | Pipeline secuencial (consolidado → análisis → resumen) sobre ventas confirmadas del período. |
 | `GET` | `/api/agente/logs` | Admin | Últimas 50 consultas auditadas. |
 | `GET` | `/api/agente/health` | Público | Estado del servicio. |
 
@@ -15,10 +16,30 @@ contratos expone y qué límites aplica en V1.
 
 ```json
 {
-  "message": "¿Cómo se calcula el impuesto de una venta?",
-  "historial": [{ "role": "user", "content": "Hola" }]
+  "message": "Busca en internet tendencias de muebles modulares",
+  "historial": [{ "role": "user", "content": "Hola" }],
+  "buscarWeb": true
 }
 ```
+
+`buscarWeb` es opcional: la consulta web también se activa si el mensaje lo pide
+explícitamente («busca en internet», «consulta en la web», etc.).
+
+### Conversación
+
+El agente mantiene una conversación natural y continua: el frontend envía los últimos
+10 mensajes en `historial` (máximo 2000 caracteres por mensaje) y el prompt los usa para
+resolver seguimientos («eso», «y ahora», «el mismo cliente»). El cliente recorta con
+elipsis las respuestas largas antes de reenviarlas, de modo que un turno anterior nunca
+invalide el siguiente. Las respuestas son frases completas con el dato, su
+explicación y un siguiente paso o pregunta breve; no se responde de forma telegráfica.
+Con `LLM_PROVIDER=local` la respuesta es extractiva (sin generación), pero se redacta
+en prosa y ofrece continuar la conversación; para el estilo conversacional completo
+se recomienda un proveedor generativo (`gemini`, `openai` o `anthropic`).
+
+`POST /api/agente/resumen-ejecutivo` recibe `{ "desde": "2026-11-01", "hasta": "2026-11-30" }`
+y devuelve `periodo`, `resumen`, `consolidado`, `analisis` y `proveedor`. Requiere un
+proveedor LLM configurado y al menos una venta `CONFIRMADA` en el rango.
 
 Responde:
 
@@ -38,11 +59,15 @@ Responde:
 
 | Variable | Valores | Efecto |
 |---|---|---|
-| `LLM_PROVIDER` | `local`, `openai`, `anthropic` | Sin proveedor externo, responde de forma extractiva con RAG. |
+| `LLM_PROVIDER` | `local`, `gemini`, `openai`, `anthropic` | Sin proveedor externo, responde de forma extractiva con RAG. |
 | `LLM_API_KEY` | clave del proveedor | Habilita respuestas generadas por LLM. |
 | `LLM_MODEL` | modelo | Default por proveedor (`gpt-4o-mini`, `claude-3-5-sonnet-latest`). |
 | `LLM_BASE_URL` | URL | Permite proxies o gateways compatibles. |
 | `AI_DOCS_PATHS` | rutas separadas por coma | Documentos indexados al arrancar; si no hay archivos usa el conocimiento integrado. |
+| `WEB_SEARCH_ENABLED` | `true`/`false` | Habilita consultas web explícitas. |
+| `WEB_SEARCH_PROVIDER` | `wikipedia`, `tavily` | Wikipedia no requiere API key; Tavily la exige. |
+| `WEB_SEARCH_API_KEY` | clave de Tavily | Solo con `WEB_SEARCH_PROVIDER=tavily`. |
+| `WEB_SEARCH_MAX_RESULTADOS`, `WEB_SEARCH_TIMEOUT_SECONDS` | enteros | Límite de resultados y timeout HTTP (default 4 / 6 s). |
 
 El proveedor se selecciona en `LlmClientConfig`. Si el proveedor falla en tiempo de
 ejecución, el servicio degrada a la respuesta extractiva local y registra el fallo;
@@ -57,6 +82,12 @@ nunca devuelve un error 500 al usuario por una caída del LLM.
 - Las citas provienen de los fragmentos recuperados o del contexto operativo; nunca
   se inventan fuentes.
 - El agente es de solo lectura: no crea ventas, no envía correos ni ejecuta acciones.
+- La consulta web solo se ejecuta si el usuario la pide explícitamente; los resultados
+  se marcan como contenido externo no confiable, se citan con su URL y nunca se tratan
+  como datos internos. La búsqueda bloquea correos, teléfonos y otros datos personales.
+- `ResumenEjecutivoCrew` valida antes de llamar al LLM (totales = neto + impuesto, tasa
+  por venta, ítems y precios) y después descarta salidas con correos o términos de
+  credenciales. Anonimiza vendedores y no expone clientes individuales.
 - `OperationalContextService` entrega datos en vivo según perfil:
   - Admin: productos, ventas, clientes y correos.
   - Especial: productos y correos.
@@ -67,15 +98,17 @@ nunca devuelve un error 500 al usuario por una caída del LLM.
 ## Límite de solicitudes
 
 `RateLimitInterceptor` aplica una ventana deslizante por usuario a
-`POST /api/emails`, `POST /api/ventas/{id}/factura/email` y
-`POST /api/agente/chat`. Al exceder el límite responde `429` con el formato
-`ApiError`. Se configura con `RATE_LIMIT_MAX` y `RATE_LIMIT_WINDOW`.
+`POST /api/emails`, `POST /api/ventas/{id}/factura/email`,
+`POST /api/agente/chat` y `POST /api/agente/resumen-ejecutivo`. Al exceder el límite
+responde `429` con el formato `ApiError`. Se configura con `RATE_LIMIT_MAX` y
+`RATE_LIMIT_WINDOW`.
 
 ## Despliegue
 
 1. Cargar `LLM_PROVIDER` y `LLM_API_KEY` en el entorno del backend.
 2. Verificar `GET /api/agente/health` → `{"status":"ok"}`.
-3. Iniciar sesión con un usuario autorizado y probar una pregunta del dominio.
+3. Iniciar sesión con un usuario autorizado y probar una pregunta del dominio; con un
+   administrador, generar `POST /api/agente/resumen-ejecutivo` para un período con ventas.
 4. Revisar `GET /api/agente/logs` con un administrador para confirmar auditoría.
 
 En producción, servir el bundle Angular desde el mismo host que `/api` para evitar

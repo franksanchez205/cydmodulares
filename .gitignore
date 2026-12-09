@@ -27,3 +27,6 @@ frontend/.env
 
 # Docker/local
 docker/*.local.yml
+
+# Cloudflare Pages CLI cache
+.wrangler/

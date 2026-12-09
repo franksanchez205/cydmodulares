@@ -7,6 +7,7 @@
 .riel {
   position: sticky;
   top: 0;
+  min-width: 0;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -177,6 +178,25 @@
 .contenido {
   min-width: 0;
   padding: clamp(1.25rem, 3vw, 2.75rem);
+  outline: none;
+}
+
+.salto {
+  position: absolute;
+  left: 0.75rem;
+  top: -3rem;
+  z-index: 100;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0 0 8px 8px;
+  background: var(--ink);
+  color: var(--paper-raised);
+  font-size: 13px;
+  text-decoration: none;
+  transition: top 120ms ease;
+}
+
+.salto:focus-visible {
+  top: 0;
 }
 
 @media (max-width: 860px) {
@@ -215,6 +235,12 @@
     grid-auto-columns: max-content;
     overflow-x: auto;
     padding-bottom: 0.25rem;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+  }
+
+  .navegacion li {
+    scroll-snap-align: start;
   }
 
   .seccion {

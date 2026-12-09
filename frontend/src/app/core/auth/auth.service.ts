@@ -49,6 +49,20 @@ export class AuthService {
     return this._sesion()?.token ?? null;
   }
 
+  solicitarRecuperacion(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${environment.apiBaseUrl}/auth/password-reset/request`,
+      { email },
+    );
+  }
+
+  restablecerPassword(token: string, password: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/auth/password-reset/confirm`, {
+      token,
+      password,
+    });
+  }
+
   logout(redirigir = true): void {
     this._sesion.set(null);
     localStorage.removeItem(STORAGE_KEY);

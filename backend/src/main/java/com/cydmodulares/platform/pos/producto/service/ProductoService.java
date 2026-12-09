@@ -6,8 +6,11 @@ import com.cydmodulares.platform.pos.producto.dto.ProductoRequest;
 import com.cydmodulares.platform.pos.producto.dto.ProductoResponse;
 import com.cydmodulares.platform.pos.producto.model.Producto;
 import com.cydmodulares.platform.pos.producto.repository.ProductoRepository;
+import com.cydmodulares.platform.pos.venta.repository.DetalleVentaRepository;
+import com.cydmodulares.platform.shared.error.BadRequestException;
 import com.cydmodulares.platform.shared.error.ConflictException;
 import com.cydmodulares.platform.shared.error.NotFoundException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +18,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class ProductoService {
@@ -23,10 +27,16 @@ public class ProductoService {
 
     private final ProductoRepository productoRepository;
     private final CategoriaRepository categoriaRepository;
+    private final DetalleVentaRepository detalleVentaRepository;
 
-    public ProductoService(ProductoRepository productoRepository, CategoriaRepository categoriaRepository) {
+    public ProductoService(
+            ProductoRepository productoRepository,
+            CategoriaRepository categoriaRepository,
+            DetalleVentaRepository detalleVentaRepository
+    ) {
         this.productoRepository = productoRepository;
         this.categoriaRepository = categoriaRepository;
+        this.detalleVentaRepository = detalleVentaRepository;
     }
 
     @Transactional(readOnly = true)
@@ -46,7 +56,7 @@ public class ProductoService {
     public ProductoResponse crear(ProductoRequest request) {
         Categoria categoria = buscarCategoria(request.categoriaId());
 
-        String codigo = request.codigo() == null ? "" : request.codigo().trim();
+        String codigo = normalizarCodigo(request.codigo());
         if (codigo.isEmpty()) {
             codigo = generarCodigo(categoria);
         } else if (productoRepository.existsByCodigo(codigo)) {
@@ -58,7 +68,7 @@ public class ProductoService {
         producto.setCodigo(codigo);
         aplicarDatos(producto, request);
 
-        return ProductoResponse.from(productoRepository.save(producto));
+        return ProductoResponse.from(persistir(producto));
     }
 
     @Transactional
@@ -66,7 +76,7 @@ public class ProductoService {
         Producto producto = buscar(id);
         Categoria categoria = buscarCategoria(request.categoriaId());
 
-        String codigo = request.codigo() == null ? producto.getCodigo() : request.codigo().trim();
+        String codigo = normalizarCodigo(request.codigo());
         if (codigo.isEmpty()) {
             codigo = producto.getCodigo();
         }
@@ -78,16 +88,41 @@ public class ProductoService {
         producto.setCodigo(codigo);
         aplicarDatos(producto, request);
 
-        return ProductoResponse.from(productoRepository.save(producto));
+        return ProductoResponse.from(persistir(producto));
     }
 
     @Transactional
     public void eliminar(Long id) {
         Producto producto = buscar(id);
-        if (producto.getVentas() != null && producto.getVentas() > 0) {
+        boolean tieneVentas = producto.getVentas() != null && producto.getVentas() > 0;
+        if (tieneVentas || detalleVentaRepository.existsByProductoId(id)) {
             throw new ConflictException("No se puede eliminar un producto con ventas registradas");
         }
         productoRepository.delete(producto);
+    }
+
+    /**
+     * Normaliza el código a mayúsculas y rechaza caracteres fuera de la allowlist.
+     * Un código vacío indica autogeneración.
+     */
+    private String normalizarCodigo(String codigo) {
+        if (codigo == null) {
+            return "";
+        }
+        String normalizado = codigo.trim().toUpperCase(Locale.ROOT);
+        if (!normalizado.isEmpty() && !normalizado.matches("[A-Z0-9][A-Z0-9_-]{0,39}")) {
+            throw new BadRequestException(
+                    "El código solo admite letras, números, guion y guion bajo (máximo 40 caracteres)");
+        }
+        return normalizado;
+    }
+
+    private Producto persistir(Producto producto) {
+        try {
+            return productoRepository.saveAndFlush(producto);
+        } catch (DataIntegrityViolationException ex) {
+            throw new ConflictException("El código de producto ya existe");
+        }
     }
 
     /**

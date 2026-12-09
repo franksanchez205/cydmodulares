@@ -1,0 +1,3 @@
+name = "cydmodulares"
+pages_build_output_dir = "dist/cydmodulares-ui/browser"
+compatibility_date = "2026-12-06"

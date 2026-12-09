@@ -100,7 +100,7 @@
           <input
             id="filtro-historial"
             type="search"
-            placeholder="Buscar destinatario, asunto o estado"
+            placeholder="Buscar destinatario, asunto o estado…"
             [value]="filtro()"
             (input)="filtro.set($any($event.target).value)"
           />
@@ -110,10 +110,16 @@
       @if (cargandoHistorial()) {
         <p class="vacio" role="status">Cargando historial…</p>
       } @else if (filtrado().length === 0) {
-        <p class="vacio">No hay envíos registrados.</p>
+        <p class="vacio">Aún no hay envíos. Usa el compositor para enviar el primero.</p>
       } @else {
-        <div class="tabla-envoltura">
+        <div
+          class="tabla-envoltura"
+          role="region"
+          aria-label="Historial de correos enviados"
+          tabindex="0"
+        >
           <table>
+            <caption class="sr-only">Historial de correos enviados</caption>
             <thead>
               <tr>
                 <th scope="col">Destinatario</th>

@@ -72,7 +72,7 @@ class UsuarioControllerTest {
     @Test
     void administradorCreaUsuario() throws Exception {
         String body = """
-                {"nombre":"Nuevo","usuario":"nuevo","password":"Nuevo123*","perfil":"VENDEDOR"}
+                {"nombre":"Nuevo","usuario":"nuevo","email":"nuevo@example.com","password":"Nuevo123*","perfil":"VENDEDOR"}
                 """;
 
         mockMvc.perform(post("/api/usuarios")
@@ -88,7 +88,7 @@ class UsuarioControllerTest {
     @Test
     void usuarioDuplicadoDevuelve409() throws Exception {
         String body = """
-                {"nombre":"Otro","usuario":"vendedor","password":"Otro1234*","perfil":"VENDEDOR"}
+                {"nombre":"Otro","usuario":"vendedor","email":"otro@example.com","password":"Otro1234*","perfil":"VENDEDOR"}
                 """;
 
         mockMvc.perform(post("/api/usuarios")
@@ -102,7 +102,7 @@ class UsuarioControllerTest {
     @Test
     void passwordCortaDevuelve400() throws Exception {
         String body = """
-                {"nombre":"Corto","usuario":"corto","password":"123","perfil":"VENDEDOR"}
+                {"nombre":"Corto","usuario":"corto","email":"corto@example.com","password":"123","perfil":"VENDEDOR"}
                 """;
 
         mockMvc.perform(post("/api/usuarios")

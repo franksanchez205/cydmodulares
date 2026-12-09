@@ -41,4 +41,24 @@ describe('AiService', () => {
       grounded: true,
     });
   });
+
+  it('solicita el resumen ejecutivo con el período indicado', () => {
+    service
+      .resumenEjecutivo({ desde: '2026-11-01', hasta: '2026-11-30' })
+      .subscribe((respuesta) => {
+        expect(respuesta.periodo).toBe('2026-11-01 a 2026-11-30');
+        expect(respuesta.proveedor).toBe('openai');
+      });
+
+    const peticion = http.expectOne(`${environment.apiBaseUrl}/agente/resumen-ejecutivo`);
+    expect(peticion.request.method).toBe('POST');
+    expect(peticion.request.body).toEqual({ desde: '2026-11-01', hasta: '2026-11-30' });
+    peticion.flush({
+      periodo: '2026-11-01 a 2026-11-30',
+      resumen: 'Informe de solo lectura.',
+      consolidado: 'KPIs consolidados.',
+      analisis: 'Análisis financiero.',
+      proveedor: 'openai',
+    });
+  });
 });

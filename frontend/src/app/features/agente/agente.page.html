@@ -5,14 +5,78 @@
       <h1>Agente del proyecto</h1>
       <p>
         Asistente de solo lectura sobre CYD Modulares. Responde con documentación del proyecto y
-        datos operativos permitidos por tu perfil. Nunca responde sobre trámites migratorios ni temas
-        ajenos al sistema.
+        datos operativos permitidos por tu perfil. Si lo pides explícitamente, consulta la web sobre
+        un tema y cita las fuentes externas. Nunca responde sobre trámites migratorios.
       </p>
     </div>
-    <button class="btn btn-ghost" type="button" (click)="limpiar()" [disabled]="procesando()">
+    <button class="btn btn-secondary" type="button" (click)="limpiar()" [disabled]="procesando()">
       Nueva conversación
     </button>
   </header>
+
+  @if (esAdministrador()) {
+    <section class="resumen-ejecutivo tarjeta" aria-labelledby="resumen-titulo">
+      <div class="resumen-cabecera">
+        <div>
+          <p class="eyebrow">Solo administrador</p>
+          <h2 id="resumen-titulo">Resumen ejecutivo</h2>
+          <p>
+            Consolida las ventas confirmadas del período con las reglas del POS y redacta el
+            informe con la misma IA del agente.
+          </p>
+        </div>
+        <form class="resumen-form" (submit)="generarResumen($event)">
+          <label>
+            Desde
+            <input
+              type="date"
+              [value]="resumenDesde()"
+              (input)="alCambiarDesde($event)"
+              [disabled]="generandoResumen()"
+            />
+          </label>
+          <label>
+            Hasta
+            <input
+              type="date"
+              [value]="resumenHasta()"
+              (input)="alCambiarHasta($event)"
+              [disabled]="generandoResumen()"
+            />
+          </label>
+          <button class="btn btn-primary" type="submit" [disabled]="generandoResumen()">
+            Generar
+          </button>
+        </form>
+      </div>
+
+      @if (resumenError(); as mensaje) {
+        <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+      }
+
+      @if (generandoResumen()) {
+        <p class="pensando" role="status">Consolidando ventas y redactando el resumen…</p>
+      }
+
+      @if (resumen(); as informe) {
+        <article class="resumen-resultado">
+          <header>
+            <span class="proveedor mono">{{ informe.proveedor }}</span>
+            <span class="nota">{{ informe.periodo }}</span>
+          </header>
+          <p class="mensaje-texto">{{ informe.resumen }}</p>
+          <details>
+            <summary>Consolidado de KPIs</summary>
+            <p class="mensaje-texto">{{ informe.consolidado }}</p>
+          </details>
+          <details>
+            <summary>Análisis financiero</summary>
+            <p class="mensaje-texto">{{ informe.analisis }}</p>
+          </details>
+        </article>
+      }
+    </section>
+  }
 
   <div class="conversacion tarjeta" role="log" aria-live="polite" aria-label="Conversación con el agente">
     @for (mensaje of mensajes(); track $index) {
@@ -42,7 +106,7 @@
     }
 
     @if (procesando()) {
-      <p class="pensando" role="status">El agente está revisando la documentación…</p>
+      <p class="pensando" role="status">El agente está pensando…</p>
     }
   </div>
 
@@ -51,21 +115,30 @@
   }
 
   <form class="compositor tarjeta" (submit)="alEnviar($event)">
-    <label class="sr-only" for="agente-entrada">Escribe tu pregunta</label>
+    <label class="sr-only" for="agente-entrada">Escribe tu mensaje</label>
     <textarea
       id="agente-entrada"
       rows="3"
       maxlength="1000"
-      placeholder="Ejemplo: ¿Cómo se calcula el impuesto de una venta?"
+      placeholder="Cuéntame qué necesitas; por ejemplo: ¿cómo van las ventas de este mes?"
       [value]="borrador()"
       (input)="alEscribir($event)"
       (keydown.control.enter)="alEnviar($event)"
       (keydown.meta.enter)="alEnviar($event)"
     ></textarea>
     <div class="compositor-pie">
+      <label class="web-toggle">
+        <input
+          type="checkbox"
+          [checked]="buscarWeb()"
+          (change)="alCambiarWeb($event)"
+          [disabled]="procesando()"
+        />
+        Consultar la web
+      </label>
       <span class="nota">Ctrl + Enter para enviar · {{ borrador().length }}/1000</span>
       <button class="btn btn-primary" type="submit" [disabled]="procesando() || borrador().trim().length === 0">
-        Preguntar
+        Enviar
       </button>
     </div>
   </form>

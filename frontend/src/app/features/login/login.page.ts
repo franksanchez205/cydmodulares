@@ -1,13 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.page.html',
   styleUrl: './login.page.scss',
 })
@@ -18,6 +18,7 @@ export class LoginPage {
 
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
+  readonly mostrarPassword = signal(false);
 
   readonly formulario = this.fb.nonNullable.group({
     usuario: ['', [Validators.required]],
@@ -27,6 +28,7 @@ export class LoginPage {
   enviar(): void {
     if (this.formulario.invalid || this.cargando()) {
       this.formulario.markAllAsTouched();
+      this.enfocarPrimerError();
       return;
     }
 
@@ -47,5 +49,10 @@ export class LoginPage {
         );
       },
     });
+  }
+
+  private enfocarPrimerError(): void {
+    const primero = this.formulario.controls.usuario.invalid ? 'usuario' : 'password';
+    document.getElementById(primero)?.focus();
   }
 }

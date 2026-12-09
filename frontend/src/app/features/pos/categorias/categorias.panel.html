@@ -48,7 +48,7 @@
         <input
           id="filtro-categorias"
           type="search"
-          placeholder="Buscar categoría"
+          placeholder="Buscar categoría…"
           [value]="filtro()"
           (input)="filtro.set($any($event.target).value)"
         />
@@ -58,10 +58,16 @@
     @if (cargando()) {
       <p class="vacio" role="status">Cargando categorías…</p>
     } @else if (filtradas().length === 0) {
-      <p class="vacio">No hay categorías registradas.</p>
+      <p class="vacio">No hay categorías para mostrar. Ajusta la búsqueda o crea una.</p>
     } @else {
-      <div class="tabla-envoltura">
+      <div
+        class="tabla-envoltura"
+        role="region"
+        aria-label="Categorías del catálogo"
+        tabindex="0"
+      >
         <table>
+          <caption class="sr-only">Categorías del catálogo</caption>
           <thead>
             <tr>
               <th scope="col">Categoría</th>
@@ -75,7 +81,7 @@
               <tr>
                 <td><strong>{{ categoria.nombre }}</strong></td>
                 <td class="mono">{{ categoria.productos }}</td>
-                <td class="mono">{{ categoria.fechaCreacion | slice: 0 : 10 }}</td>
+                <td class="mono">{{ categoria.fechaCreacion | date: 'mediumDate' }}</td>
                 <td>
                   <div class="acciones">
                     @if (puedeEscribir()) {

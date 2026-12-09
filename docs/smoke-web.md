@@ -1,5 +1,60 @@
 ﻿# Smoke Web - Verificación
 
+## 2026-12-08 - Smoke local UI del agente y resumen ejecutivo
+
+Entorno: backend local en `:8085` (PostgreSQL 18, Gemini configurado vía `.env`) y frontend dev en `:4300` con `apiBaseUrl` temporal a `:8085`. Esquema V1 reaplicado con `psql` (idempotente) para crear `password_reset_tokens`.
+
+| Flujo | Resultado | Evidencia |
+|---|---|---|
+| Login admin UI | OK - redirige a `/panel` | `cyd-smoke2-panel.png` |
+| Chat RAG del proyecto | OK - respuesta `gemini` con citas documentales | `cyd-smoke2-agente-chat.png` |
+| Consulta web explícita | OK - proveedor `gemini+web`, fuentes con URL HTTP | `cyd-smoke2-agente-web.png` |
+| Guardrail de datos personales | OK - `guardrail-web`, responde «No envío…» sin buscar | Smoke Playwright |
+| Resumen ejecutivo | OK - período, proveedor, consolidado y análisis desplegables | `cyd-smoke2-resumen.png` |
+| Responsive móvil (390 px) | OK - sin desborde horizontal | `cyd-smoke2-agente-movil.png` |
+| Consola del navegador | OK - 0 errores | Smoke Playwright |
+
+Hallazgo corregido: la URL de Wikipedia incluía `prop=extracts|info` sin codificar y Java la rechazaba (`Illegal character in query`); ahora usa `prop=extracts%7Cinfo` con prueba de regresión en `WikipediaWebSearchClientTest`.
+
+Capturas en `%TEMP%\cyd-smoke2-*.png`.
+
+### Smoke integrado extendido (misma sesión)
+
+Cubre todo lo integrado en la misma IA: datos operativos del POS, búsqueda web por frase y por checkbox, guardrail PII, resumen ejecutivo, RBAC en UI y API, salud de módulos y ciclo de vida de usuario temporal.
+
+| Flujo | Resultado | Evidencia |
+|---|---|---|
+| Chat con datos operativos (ventas) | OK - `gemini`, cita «Datos oper» en la respuesta | Respuesta: «Hay 1 venta confirmada registrada en el sistema.» (correcta; la aserción de longitud del script dio `False` por ser respuesta breve, no por error) |
+| Chat con datos operativos (inventario) | OK - `gemini`, cifras de stock citadas | Smoke Playwright |
+| Web activada por frase explícita | OK - `gemini+web`, fuentes con URL | `cyd-smoke3-web-frase.png` |
+| Web activada por checkbox con frase neutra | OK - `gemini+web` | `cyd-smoke3-web-checkbox.png` |
+| Guardrail PII (teléfono) | OK - `guardrail-web`, no busca | Salida del script |
+| Resumen ejecutivo (admin) | OK - renderizado en el mismo panel del agente | `cyd-smoke3-resumen.png` |
+| RBAC UI | OK - sección de resumen oculta para vendedor | `cyd-smoke3-vendedor.png` |
+| RBAC API | OK - `POST /api/agente/resumen-ejecutivo` devuelve 403 con vendedor | Salida del script |
+| Salud de módulos | OK - `/api/ventas`, `/api/correos/logs`, `/api/usuarios` responden 200 | Salida del script |
+| Usuario temporal | OK - creado (201) y eliminado (204) al final | Salida del script |
+| Consola del navegador | OK - 0 errores | Smoke Playwright |
+
+Auditoría en PostgreSQL (`ai_query_logs`): `gemini+web|7` y `gemini+web|8` para consultas web, `guardrail-web|0` para PII, `gemini|5` para RAG operativo y `gemini|0` para el resumen. Suite backend 27 suites / 131 pruebas en 0 fallos; frontend 11/11.
+
+### Conversación natural (estilo asistente)
+
+La comunicación pasó de respuestas telegráficas a conversación con continuidad, sin cambiar la estructura (misma página, endpoints y contratos):
+
+- Prompt del sistema reescrito: tutea, usa el historial para seguimientos («eso», «y ahora»), responde en frases completas con el dato, su explicación y un siguiente paso o pregunta breve.
+- El frontend envía los últimos 10 mensajes en `historial` (límite del DTO), con recorte automático para conversaciones largas.
+- Con `LLM_PROVIDER=local` la respuesta sigue siendo extractiva, pero se redacta en prosa y ofrece continuar; se recomienda proveedor generativo (`gemini`/`openai`/`anthropic`) para el estilo conversacional completo.
+- Copy del compositor ajustado a conversación («Enviar», «Cuéntame qué necesitas…», «El agente está pensando…»).
+
+| Turno | Resultado |
+|---|---|
+| «Hola, ¿cómo van las ventas de este mes?» | `local-rag`, 991 caracteres: «Déjame revisar los datos en vivo…» + cifras + cierre |
+| Seguimiento «¿Y cuánto fue el ingreso confirmado?» | `local-rag`, 651 caracteres y usa el historial |
+| «Busca en la web tendencias de muebles modulares 2026» | `local-rag+web`, 3095 caracteres con fuentes y cierre |
+
+Además, JSON malformado ahora responde 400 («Cuerpo de la solicitud inválido») en lugar de 500, con prueba de regresión. Suite backend 134 pruebas y frontend 11/11 en verde; bundle de Pages `main-ELWXP3SW.js`.
+
 ## 2026-12-03 - Smoke local real (PostgreSQL + Gemini, esta máquina)
 
 Entorno real local:

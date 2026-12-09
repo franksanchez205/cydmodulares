@@ -71,6 +71,27 @@
         </div>
 
         <div class="campo">
+          <label for="email">
+            {{ editando() ? 'Correo (opcional)' : 'Correo electrónico' }}
+          </label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            inputmode="email"
+            spellcheck="false"
+          />
+          @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+            <p class="campo-error">Ingresa un correo válido.</p>
+          } @else {
+            <p class="campo-ayuda">
+              Se usa para recuperar la contraseña sin intervención del administrador.
+            </p>
+          }
+        </div>
+
+        <div class="campo">
           <label for="password">
             {{ editando() ? 'Nueva contraseña (opcional)' : 'Contraseña' }}
           </label>
@@ -115,7 +136,7 @@
         <input
           id="filtro"
           type="search"
-          placeholder="Buscar por nombre, usuario o perfil"
+          placeholder="Buscar por nombre, usuario o perfil…"
           [value]="filtro()"
           (input)="filtro.set($any($event.target).value)"
         />
@@ -125,9 +146,14 @@
     @if (cargando()) {
       <p class="vacio" role="status">Cargando usuarios…</p>
     } @else if (filtrados().length === 0) {
-      <p class="vacio">No hay cuentas que coincidan con la búsqueda.</p>
+      <p class="vacio">No hay cuentas para mostrar. Ajusta la búsqueda o crea un usuario.</p>
     } @else {
-      <div class="tabla-envoltura">
+      <div
+        class="tabla-envoltura"
+        role="region"
+        aria-label="Usuarios registrados en la plataforma"
+        tabindex="0"
+      >
         <table>
           <caption class="sr-only">Usuarios registrados en la plataforma</caption>
           <thead>
@@ -151,6 +177,9 @@
                         <span class="tu">tú</span>
                       }
                     </span>
+                    @if (usuario.email) {
+                      <span class="correo">{{ usuario.email }}</span>
+                    }
                   </div>
                 </td>
                 <td><span class="tag">{{ usuario.perfil }}</span></td>

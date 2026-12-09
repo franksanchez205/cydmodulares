@@ -89,7 +89,7 @@
         <input
           id="filtro-clientes"
           type="search"
-          placeholder="Buscar por nombre, documento o correo"
+          placeholder="Buscar por nombre, documento o correo…"
           [value]="filtro()"
           (input)="filtro.set($any($event.target).value)"
         />
@@ -99,10 +99,16 @@
     @if (cargando()) {
       <p class="vacio" role="status">Cargando clientes…</p>
     } @else if (filtrados().length === 0) {
-      <p class="vacio">No hay clientes registrados.</p>
+      <p class="vacio">No hay clientes para mostrar. Ajusta la búsqueda o registra uno nuevo.</p>
     } @else {
-      <div class="tabla-envoltura">
+      <div
+        class="tabla-envoltura"
+        role="region"
+        aria-label="Clientes registrados"
+        tabindex="0"
+      >
         <table>
+          <caption class="sr-only">Clientes registrados</caption>
           <thead>
             <tr>
               <th scope="col">Cliente</th>

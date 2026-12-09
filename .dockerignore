@@ -1,0 +1,13 @@
+.git
+.github
+.atl
+frontend
+docs
+spec
+tasks
+llm-integration
+backend/target
+**/node_modules
+**/*.log
+.env
+.env.*

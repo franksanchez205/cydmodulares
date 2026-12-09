@@ -12,6 +12,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.Locale;
+
 @Configuration
 public class AdminBootstrap {
 
@@ -24,7 +26,8 @@ public class AdminBootstrap {
             PasswordEncoder passwordEncoder,
             @Value("${app.bootstrap.admin.usuario:admin}") String username,
             @Value("${app.bootstrap.admin.password:}") String password,
-            @Value("${app.bootstrap.admin.nombre:Administrador}") String nombre
+            @Value("${app.bootstrap.admin.nombre:Administrador}") String nombre,
+            @Value("${app.bootstrap.admin.email:}") String email
     ) {
         return args -> {
             if (password == null || password.isBlank()) {
@@ -37,6 +40,7 @@ public class AdminBootstrap {
             Usuario admin = new Usuario();
             admin.setNombre(nombre);
             admin.setUsuario(username);
+            admin.setEmail(email == null || email.isBlank() ? null : email.trim().toLowerCase(Locale.ROOT));
             admin.setPassword(passwordEncoder.encode(password));
             admin.setPerfil(Perfil.ADMINISTRADOR);
             admin.setEstado(1);

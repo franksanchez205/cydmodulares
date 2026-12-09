@@ -1,5 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, DestroyRef, computed, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs/operators';
 
 import { Perfil } from '../core/auth/auth.models';
 import { AuthService } from '../core/auth/auth.service';
@@ -19,6 +21,8 @@ interface ModuloNav {
 })
 export class Shell {
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly sesion = this.auth.sesion;
   readonly iniciales = this.auth.iniciales;
@@ -51,7 +55,29 @@ export class Shell {
     }
   });
 
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((evento) => evento instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => requestAnimationFrame(() => this.revelarModuloActivo()));
+  }
+
   salir(): void {
     this.auth.logout();
+  }
+
+  private revelarModuloActivo(): void {
+    const lista = document.querySelector<HTMLElement>('.navegacion ul');
+    const activo = lista?.querySelector<HTMLElement>('a.activo');
+    if (!lista || !activo || lista.scrollWidth <= lista.clientWidth) {
+      return;
+    }
+    const cajaLista = lista.getBoundingClientRect();
+    const cajaActivo = activo.getBoundingClientRect();
+    const desplazamiento = cajaActivo.left - cajaLista.left - (cajaLista.width - cajaActivo.width) / 2;
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    lista.scrollTo({ left: lista.scrollLeft + desplazamiento, behavior: reducido ? 'auto' : 'smooth' });
   }
 }

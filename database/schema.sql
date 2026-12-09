@@ -1,10 +1,11 @@
-﻿-- CYD Modulares - esquema V1 (PostgreSQL)
+-- CYD Modulares - esquema V1 (PostgreSQL)
 -- Fuente de reglas: constitucion.md + ADRs 0004/0005/0006/0012/0013
 
 CREATE TABLE IF NOT EXISTS usuarios (
     id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre          VARCHAR(120) NOT NULL,
     usuario         VARCHAR(30)  NOT NULL UNIQUE,
+    email           VARCHAR(150),
     password        VARCHAR(100) NOT NULL,
     perfil          VARCHAR(20)  NOT NULL,
     foto            VARCHAR(255),
@@ -14,6 +15,23 @@ CREATE TABLE IF NOT EXISTS usuarios (
     CONSTRAINT ck_usuarios_estado CHECK (estado IN (0, 1)),
     CONSTRAINT ck_usuarios_perfil CHECK (perfil IN ('ADMINISTRADOR', 'ESPECIAL', 'VENDEDOR'))
 );
+
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS email VARCHAR(150);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_usuarios_email
+    ON usuarios (LOWER(email))
+    WHERE email IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    usuario_id    BIGINT      NOT NULL REFERENCES usuarios (id) ON DELETE CASCADE,
+    token_hash    VARCHAR(64) NOT NULL UNIQUE,
+    creado_en     TIMESTAMP   NOT NULL,
+    expira_en     TIMESTAMP   NOT NULL,
+    usado_en      TIMESTAMP,
+    solicitado_ip VARCHAR(45)
+);
+CREATE INDEX IF NOT EXISTS ix_reset_tokens_usuario
+    ON password_reset_tokens (usuario_id, usado_en);
 
 CREATE TABLE IF NOT EXISTS categorias (
     id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

@@ -26,6 +26,9 @@ public class Usuario {
     @Column(nullable = false, unique = true)
     private String usuario;
 
+    @Column(length = 150)
+    private String email;
+
     @Column(nullable = false)
     private String password;
 
@@ -62,6 +65,8 @@ public class Usuario {
     public void setNombre(String nombre) { this.nombre = nombre; }
     public String getUsuario() { return usuario; }
     public void setUsuario(String usuario) { this.usuario = usuario; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
     public Perfil getPerfil() { return perfil; }

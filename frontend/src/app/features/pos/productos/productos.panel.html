@@ -52,7 +52,7 @@
 
         <div>
           <label for="producto-stock">Stock</label>
-          <input id="producto-stock" type="number" min="0" formControlName="stock" />
+          <input id="producto-stock" type="number" min="0" inputmode="numeric" formControlName="stock" />
           @if (formulario.controls.stock.touched && formulario.controls.stock.invalid) {
             <p class="campo-error">El stock no puede ser negativo.</p>
           }
@@ -60,18 +60,62 @@
 
         <div>
           <label for="producto-compra">Precio de compra</label>
-          <input id="producto-compra" type="number" min="0" step="0.01" formControlName="precioCompra" />
+          <input id="producto-compra" type="number" min="0" step="0.01" inputmode="decimal" formControlName="precioCompra" />
         </div>
 
+        <fieldset class="modo-precio">
+          <legend>Modo de precio</legend>
+          <label class="opcion">
+            <input
+              type="radio"
+              name="modo-precio"
+              value="margen"
+              [checked]="modoPrecio() === 'margen'"
+              (change)="cambiarModoPrecio('margen')"
+            />
+            Calcular con margen
+          </label>
+          <label class="opcion">
+            <input
+              type="radio"
+              name="modo-precio"
+              value="manual"
+              [checked]="modoPrecio() === 'manual'"
+              (change)="cambiarModoPrecio('manual')"
+            />
+            Precio manual
+          </label>
+        </fieldset>
+
         <div>
-          <label for="producto-venta">Precio de venta (opcional)</label>
-          <input id="producto-venta" type="number" min="0" step="0.01" formControlName="precioVenta" />
-          <p class="campo-ayuda">Si lo dejas en 0 se calcula con el margen.</p>
+          <label for="producto-venta">Precio de venta</label>
+          <input
+            id="producto-venta"
+            type="number"
+            min="0"
+            step="0.01"
+            inputmode="decimal"
+            formControlName="precioVenta"
+          />
+          @if (modoPrecio() === 'margen') {
+            <p class="campo-ayuda">Se calcula con el margen indicado.</p>
+          } @else {
+            <p class="campo-ayuda">Precio final sin IVA.</p>
+          }
         </div>
 
         <div>
           <label for="producto-margen">Margen (%)</label>
-          <input id="producto-margen" type="number" min="0" step="0.01" formControlName="porcentajeMargen" />
+          <input
+            id="producto-margen"
+            type="number"
+            min="0"
+            max="1000"
+            step="0.01"
+            inputmode="decimal"
+            formControlName="porcentajeMargen"
+          />
+          <p class="campo-ayuda">Porcentaje aplicado sobre el costo.</p>
         </div>
 
         <div>
@@ -97,7 +141,7 @@
         <input
           id="filtro-productos"
           type="search"
-          placeholder="Buscar por código, descripción o categoría"
+          placeholder="Buscar por código, descripción o categoría…"
           [value]="filtro()"
           (input)="filtro.set($any($event.target).value)"
         />
@@ -107,10 +151,16 @@
     @if (cargando()) {
       <p class="vacio" role="status">Cargando productos…</p>
     } @else if (filtrados().length === 0) {
-      <p class="vacio">No hay productos registrados.</p>
+      <p class="vacio">No hay productos para mostrar. Ajusta la búsqueda o crea uno nuevo.</p>
     } @else {
-      <div class="tabla-envoltura">
+      <div
+        class="tabla-envoltura"
+        role="region"
+        aria-label="Productos en inventario"
+        tabindex="0"
+      >
         <table>
+          <caption class="sr-only">Productos en inventario</caption>
           <thead>
             <tr>
               <th scope="col">Código</th>

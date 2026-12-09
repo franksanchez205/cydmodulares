@@ -49,12 +49,9 @@
   letter-spacing: 0.02em;
 }
 
-.discurso {
-  max-width: 34ch;
-}
-
 .discurso h1 {
   font-size: clamp(2.1rem, 3.6vw, 3.4rem);
+  max-width: 22ch;
   margin: 0.6rem 0 1.1rem;
 }
 
@@ -117,6 +114,50 @@
   display: grid;
 }
 
+.entrada-password {
+  position: relative;
+  display: grid;
+}
+
+.entrada-password input {
+  padding-right: 4.6rem;
+}
+
+.ver {
+  position: absolute;
+  top: 50%;
+  right: 0.3rem;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 0.3rem 0.5rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.ver:hover {
+  background: rgba(23, 21, 18, 0.06);
+  color: var(--ink);
+}
+
+.giro {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 253, 248, 0.4);
+  border-top-color: var(--paper-raised);
+  border-radius: 50%;
+  animation: girar 700ms linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .campo-error {
   margin: 0.35rem 0 0;
   font-size: 12.5px;
@@ -129,6 +170,42 @@
   border-top: 1px dashed var(--line);
   color: var(--ink-muted);
   font-size: 12.5px;
+}
+
+.olvido {
+  margin: 0.45rem 0 0;
+  font-size: 12.5px;
+  text-align: right;
+}
+
+.olvido a {
+  color: var(--copper-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.olvido a:hover {
+  text-decoration: underline;
+}
+
+.volver {
+  margin: 0;
+  text-align: center;
+  font-size: 12.5px;
+}
+
+.volver a {
+  color: var(--copper-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.volver a:hover {
+  text-decoration: underline;
+}
+
+a.btn {
+  text-decoration: none;
 }
 
 @media (max-width: 900px) {

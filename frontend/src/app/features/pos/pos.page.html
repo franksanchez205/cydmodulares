@@ -16,7 +16,7 @@
         type="button"
         class="pestana"
         [class.activa]="activo() === tab.id"
-        [attr.aria-current]="activo() === tab.id ? 'page' : null"
+        [attr.aria-pressed]="activo() === tab.id"
         (click)="seleccionar(tab.id)"
       >
         {{ tab.etiqueta }}

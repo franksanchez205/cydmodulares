@@ -38,6 +38,7 @@ export class UsuariosPage {
       (usuario) =>
         usuario.nombre.toLowerCase().includes(termino) ||
         usuario.usuario.toLowerCase().includes(termino) ||
+        (usuario.email ?? '').toLowerCase().includes(termino) ||
         usuario.perfil.toLowerCase().includes(termino),
     );
   });
@@ -47,6 +48,7 @@ export class UsuariosPage {
   readonly formulario = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(120)]],
     usuario: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9._-]{3,30}$/)]],
+    email: ['', [Validators.email, Validators.maxLength(150)]],
     password: [''],
     perfil: ['VENDEDOR' as Perfil, [Validators.required]],
   });
@@ -73,8 +75,14 @@ export class UsuariosPage {
 
   abrirCreacion(): void {
     this.editando.set(null);
-    this.formulario.reset({ nombre: '', usuario: '', password: '', perfil: 'VENDEDOR' });
+    this.formulario.reset({ nombre: '', usuario: '', email: '', password: '', perfil: 'VENDEDOR' });
     this.formulario.controls.usuario.enable();
+    this.formulario.controls.email.setValidators([
+      Validators.required,
+      Validators.email,
+      Validators.maxLength(150),
+    ]);
+    this.formulario.controls.email.updateValueAndValidity();
     this.formulario.controls.password.setValidators([
       Validators.required,
       Validators.minLength(8),
@@ -84,6 +92,7 @@ export class UsuariosPage {
     this.error.set(null);
     this.aviso.set(null);
     this.formularioVisible.set(true);
+    this.revelarEditor();
   }
 
   abrirEdicion(usuario: Usuario): void {
@@ -91,10 +100,16 @@ export class UsuariosPage {
     this.formulario.reset({
       nombre: usuario.nombre,
       usuario: usuario.usuario,
+      email: usuario.email ?? '',
       password: '',
       perfil: usuario.perfil,
     });
     this.formulario.controls.usuario.disable();
+    this.formulario.controls.email.setValidators([
+      Validators.email,
+      Validators.maxLength(150),
+    ]);
+    this.formulario.controls.email.updateValueAndValidity();
     this.formulario.controls.password.setValidators([
       Validators.minLength(8),
       Validators.maxLength(72),
@@ -103,6 +118,7 @@ export class UsuariosPage {
     this.error.set(null);
     this.aviso.set(null);
     this.formularioVisible.set(true);
+    this.revelarEditor();
   }
 
   cerrarFormulario(): void {
@@ -113,6 +129,7 @@ export class UsuariosPage {
   guardar(): void {
     if (this.formulario.invalid || this.guardando()) {
       this.formulario.markAllAsTouched();
+      this.enfocarPrimerError();
       return;
     }
 
@@ -125,6 +142,7 @@ export class UsuariosPage {
       this.usuariosService
         .actualizar(enEdicion.id, {
           nombre: valores.nombre.trim(),
+          email: valores.email.trim() ? valores.email.trim() : null,
           perfil: valores.perfil,
           password: valores.password.trim() ? valores.password : null,
         })
@@ -139,6 +157,7 @@ export class UsuariosPage {
       .crear({
         nombre: valores.nombre.trim(),
         usuario: valores.usuario.trim(),
+        email: valores.email.trim(),
         password: valores.password,
         perfil: valores.perfil,
       })
@@ -180,6 +199,28 @@ export class UsuariosPage {
 
   esMiCuenta(usuario: Usuario): boolean {
     return this.auth.sesion()?.usuario === usuario.usuario;
+  }
+
+  private revelarEditor(): void {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const editor = document.getElementById('titulo-editor')?.closest('section');
+        if (!editor) {
+          return;
+        }
+        const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        editor.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
+        document.getElementById('nombre')?.focus({ preventScroll: true });
+      });
+    });
+  }
+
+  private enfocarPrimerError(): void {
+    const orden = ['nombre', 'usuario', 'email', 'password', 'perfil'];
+    const primero = orden.find((campo) => this.formulario.get(campo)?.invalid);
+    if (primero) {
+      document.getElementById(primero)?.focus();
+    }
   }
 
   private finalizar(mensaje: string): void {

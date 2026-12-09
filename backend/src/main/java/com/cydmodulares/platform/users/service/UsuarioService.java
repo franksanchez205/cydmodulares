@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class UsuarioService {
@@ -46,10 +47,15 @@ public class UsuarioService {
         if (usuarioRepository.existsByUsuario(username)) {
             throw new ConflictException("El usuario ya existe");
         }
+        String email = normalizarEmail(request.email());
+        if (usuarioRepository.existsByEmailIgnoreCase(email)) {
+            throw new ConflictException("El correo ya está registrado");
+        }
 
         Usuario usuario = new Usuario();
         usuario.setNombre(request.nombre().trim());
         usuario.setUsuario(username);
+        usuario.setEmail(email);
         usuario.setPassword(passwordEncoder.encode(request.password()));
         usuario.setPerfil(request.perfil());
         usuario.setEstado(ACTIVO);
@@ -62,6 +68,14 @@ public class UsuarioService {
         Usuario usuario = buscar(id);
         usuario.setNombre(request.nombre().trim());
         usuario.setPerfil(request.perfil());
+
+        if (request.email() != null) {
+            String email = request.email().isBlank() ? null : normalizarEmail(request.email());
+            if (email != null && usuarioRepository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
+                throw new ConflictException("El correo ya está registrado");
+            }
+            usuario.setEmail(email);
+        }
 
         if (request.password() != null && !request.password().isBlank()) {
             usuario.setPassword(passwordEncoder.encode(request.password()));
@@ -108,5 +122,9 @@ public class UsuarioService {
     private Usuario buscar(Long id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
+    }
+
+    private String normalizarEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 }

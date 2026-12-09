@@ -1,4 +1,5 @@
 <div class="marco">
+  <a class="salto" href="#contenido">Saltar al contenido</a>
   <aside class="riel" aria-label="Navegación principal">
     <a class="marca" routerLink="/panel" aria-label="CYD Modulares, ir al panel">
       <span class="marca-sello" aria-hidden="true">CY</span>
@@ -40,7 +41,7 @@
     </div>
   </aside>
 
-  <div class="contenido">
+  <main id="contenido" class="contenido" tabindex="-1">
     <router-outlet />
-  </div>
+  </main>
 </div>
