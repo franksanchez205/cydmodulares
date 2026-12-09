@@ -12,6 +12,7 @@ Entorno: Cloudflare Pages `https://cydmodulares.pages.dev` y Render `https://cyd
 | SPA productiva | OK - `/` y `/agente` 200, CSP y `no-referrer` presentes | `curl` |
 | CORS Pages→Render | OK - preflight 200 con `Access-Control-Allow-Origin: https://cydmodulares.pages.dev` | `curl` |
 | Protección del chat | OK - `POST /api/agente/chat` sin token responde 401 con CORS correcto | `curl` |
+| Arranque del backend | OK - Tomcat en `:10000`, `Started PlatformApplication in 116s`, «Your service is live», sin errores de arranque | Logs de Render |
 | Smoke autenticado E2E | Pendiente - requiere sesión con el admin productivo | Bloqueado |
 
 La imagen desplegada es la misma que pasó el smoke local de las cuatro áreas (`local-negocio`) y de la pregunta de uso (`local-rag`); el digest de Render coincide con el amd64 publicado. El recorrido autenticado en producción queda pendiente porque la contraseña del admin productivo la introduce el usuario y no está disponible para el agente.
