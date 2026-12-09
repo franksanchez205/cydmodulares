@@ -195,6 +195,34 @@ class OperationalContextServiceTest {
                 .doesNotContain("200,00");
     }
 
+    @Test
+    void lasFormasNaturalesDePreguntarPorVentasGeneranInforme() {
+        when(ventas.findAll()).thenReturn(List.of(
+                venta(null, "Efectivo", EstadoVenta.CONFIRMADA,
+                        "84.03", "15.97", "100", LocalDateTime.now(), null, 1, "100")
+        ));
+
+        var vendimos = service.informe("ADMINISTRADOR", "¿cuánto vendimos este mes?");
+        var vendido = service.informe("ADMINISTRADOR", "¿cuánto hemos vendido hoy?");
+
+        assertThat(vendimos.aplica()).isTrue();
+        assertThat(vendimos.texto())
+                .contains("Informe de ventas")
+                .contains("Período: este mes")
+                .contains("Ventas registradas: 1");
+        assertThat(vendido.aplica()).isTrue();
+        assertThat(vendido.texto())
+                .contains("Informe de ventas")
+                .contains("Período: hoy");
+    }
+
+    @Test
+    void comoVenderNoGeneraInformeDeNegocio() {
+        var informe = service.informe("ADMINISTRADOR", "¿cómo vendo un producto?");
+
+        assertThat(informe.aplica()).isFalse();
+    }
+
     private Producto producto(
             String codigo,
             String descripcion,

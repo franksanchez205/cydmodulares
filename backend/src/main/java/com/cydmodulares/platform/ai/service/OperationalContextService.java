@@ -752,7 +752,8 @@ public class OperationalContextService {
         if (contiene(normalizada, "stock|inventario|producto|sku|reponer|agotad")) {
             areas.add(Area.INVENTARIO);
         }
-        if (contiene(normalizada, "\\bventas?\\b|ingreso|factur|ticket|anulad|pago|efectivo|tarjeta")) {
+        if (contiene(normalizada, "\\bventas?\\b|\\bvend(?:i|io|imos|ieron|id[oa]s?|iendo)\\b|"
+                + "ingreso|factur|ticket|anulad|pago|efectivo|tarjeta")) {
             areas.add(Area.VENTAS);
         }
         if (contiene(normalizada, "cliente|recompra|fideliz|compra")) {
@@ -778,7 +779,7 @@ public class OperationalContextService {
                 + "crear|creo|crea|crean|editar|edito|edita|anular|anulo|anula|enviar|envio|"
                 + "envia|configurar|configuro|configura|funciona|funcionan|usar|uso|usa|ver|veo|"
                 + "consultar|consulto|revisar|reviso|buscar|busco|hacer|hago|hace|"
-                + "comprar|compro)\\b.*");
+                + "comprar|compro|vender|vendo|vende|vendemos)\\b.*");
         return pideComo && verboUso;
     }
 
