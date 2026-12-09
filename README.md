@@ -111,5 +111,5 @@ Variables de entorno relevantes:
 - **Un solo proyecto integrado**: misma base, módulos con límites claros.
 - **Dominio POS** manda en reglas de negocio (`constitucion.md`).
 - **Email** se integra como panel/módulo (`agente.md`).
-- **Agente IA** se integra para asistir sobre información y funcionamiento del proyecto (no trámites migratorios).
+- **Agente IA** se integra para asistir sobre información y funcionamiento del proyecto.
 - No iniciar implementación sin aprobación humana de specs/plan.
