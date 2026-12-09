@@ -1,5 +1,21 @@
 ﻿# Smoke Web - Verificación
 
+## 2026-12-09 - Informes de negocio desplegados en producción
+
+Entorno: Cloudflare Pages `https://cydmodulares.pages.dev` y Render `https://cydmodulares-api-latest.onrender.com` (imagen `f2001s/cydmodulares-api:latest`).
+
+| Verificación | Resultado | Evidencia |
+|---|---|---|
+| Deploy en Render | OK - `dep-dccdo4nlot8c73cide70`, «Deploy succeeded» (2m 16s), origen `db087dc` = `sha256:db087dce…` | Dashboard Render |
+| Salud del agente | OK - `GET /api/agente/health` 200 `{"status":"ok"}` | `curl` |
+| Salud de correos | OK - `GET /api/emails/health` 200 `{"status":"ok"}` | `curl` |
+| SPA productiva | OK - `/` y `/agente` 200, CSP y `no-referrer` presentes | `curl` |
+| CORS Pages→Render | OK - preflight 200 con `Access-Control-Allow-Origin: https://cydmodulares.pages.dev` | `curl` |
+| Protección del chat | OK - `POST /api/agente/chat` sin token responde 401 con CORS correcto | `curl` |
+| Smoke autenticado E2E | Pendiente - requiere sesión con el admin productivo | Bloqueado |
+
+La imagen desplegada es la misma que pasó el smoke local de las cuatro áreas (`local-negocio`) y de la pregunta de uso (`local-rag`); el digest de Render coincide con el amd64 publicado. El recorrido autenticado en producción queda pendiente porque la contraseña del admin productivo la introduce el usuario y no está disponible para el agente.
+
 ## 2026-12-09 - Informes de negocio por consulta (agente)
 
 Entorno: backend local en `:8085` (PostgreSQL 18, Gemini vía `.env`) y frontend dev en `:4300` con `apiBaseUrl` temporal a `:8085` (revertido al terminar).

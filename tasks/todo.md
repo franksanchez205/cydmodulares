@@ -87,6 +87,8 @@ Estado: Draft. Ejecutar en orden; no avanzar de fase sin verificación.
 - [x] F4 Documentar arquitectura, diagrama de flujo y 5 principios clave.  
   - Verify: `docs/deployment.md`.
 - [ ] F5 Crear servicios reales en Render y Cloudflare, aplicar el esquema, cargar secretos y cerrar CORS.  
-  - Verify: cuentas conectadas a GitHub; `curl /api/emails/health` 200; login UI productivo.
+  - Verify: cuentas conectadas a GitHub; `curl /api/emails/health` 200; login UI productivo.  
+  - Estado 2026-12-09: Render y Pages activos (despliegue por imagen Docker, sin Git); health 200 y CORS Pages→Render verificados. Pendientes: secretos en Render (SendGrid, `RESET_LINK_BASE_URL`, proveedor LLM) y login UI productivo.
 - [ ] F6 Smoke productivo E2E (login, POS, factura, correo, agente).  
-  - Verify: flujos completos en `https://<proyecto>.pages.dev` con backend Render.
+  - Verify: flujos completos en `https://<proyecto>.pages.dev` con backend Render.  
+  - Estado 2026-12-09: bloqueado por la contraseña del admin productivo; verificaciones sin sesión registradas en `docs/smoke-web.md`.
