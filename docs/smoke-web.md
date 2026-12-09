@@ -6,7 +6,7 @@ Entorno: Cloudflare Pages `https://cydmodulares.pages.dev` y Render `https://cyd
 
 | Verificación | Resultado | Evidencia |
 |---|---|---|
-| Deploy en Render | OK - `dep-dccdo4nlot8c73cide70`, «Deploy succeeded» (2m 16s), origen `db087dc` = `sha256:db087dce…` | Dashboard Render |
+| Deploy en Render | OK - `dep-dcceo27f3r2c73falmdg`, «Deploy succeeded», origen `4ca0295` = `sha256:4ca02955…` (imagen `67a8e5d2…` con el ajuste de intención) | Dashboard Render |
 | Salud del agente | OK - `GET /api/agente/health` 200 `{"status":"ok"}` | `curl` |
 | Salud de correos | OK - `GET /api/emails/health` 200 `{"status":"ok"}` | `curl` |
 | SPA productiva | OK - `/` y `/agente` 200, CSP y `no-referrer` presentes | `curl` |
@@ -15,7 +15,7 @@ Entorno: Cloudflare Pages `https://cydmodulares.pages.dev` y Render `https://cyd
 | Arranque del backend | OK - Tomcat en `:10000`, `Started PlatformApplication in 116s`, «Your service is live», sin errores de arranque | Logs de Render |
 | Smoke autenticado E2E | Pendiente - requiere sesión con el admin productivo | Bloqueado |
 
-La imagen desplegada es la misma que pasó el smoke local de las cuatro áreas (`local-negocio`) y de la pregunta de uso (`local-rag`); el digest de Render coincide con el amd64 publicado. El recorrido autenticado en producción queda pendiente porque la contraseña del admin productivo la introduce el usuario y no está disponible para el agente.
+La imagen base pasó el smoke local de las cuatro áreas (`local-negocio`) y de la pregunta de uso (`local-rag`); el redeploy añade el reconocimiento de preguntas naturales de ventas («cuánto vendimos», «cuánto hemos vendido») con dos pruebas nuevas (142 backend en total) y coincide con el amd64 publicado. El recorrido autenticado en producción queda pendiente porque la contraseña del admin productivo la introduce el usuario y no está disponible para el agente.
 
 ## 2026-12-09 - Informes de negocio por consulta (agente)
 
