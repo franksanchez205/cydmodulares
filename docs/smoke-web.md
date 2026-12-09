@@ -1,5 +1,26 @@
 ﻿# Smoke Web - Verificación
 
+## 2026-12-09 - Informes de negocio por consulta (agente)
+
+Entorno: backend local en `:8085` (PostgreSQL 18, Gemini vía `.env`) y frontend dev en `:4300` con `apiBaseUrl` temporal a `:8085` (revertido al terminar).
+
+| Flujo | Resultado | Evidencia |
+|---|---|---|
+| «cuántos clientes tenemos registrados» | OK - informe de clientes, `gemini`, cita «Datos operativos (en vivo)» | Salida del script API |
+| «informe de inventario» | OK - solo sección de inventario (sin sección de ventas); 8 unidades, 1 SKU | Salida del script API y UI |
+| «cómo van las ventas de este mes» | OK - informe de ventas del mes, total 357,00 | Salida del script API |
+| «cuál es el estado de los correos» | OK - informe de correos, sin direcciones de destinatarios | Salida del script API |
+| «cómo registro una venta» | OK - ruta documental con citas (`SPEC-pos-core.md`, ADR 0013, constitución) | Salida API y UI |
+| Auditoría `ai_query_logs` | OK - las cuatro consultas de negocio registran `Datos operativos` como cita; la de uso registra citas documentales | `GET /api/agente/logs` |
+| UI agente: informe de inventario | OK - `gemini`, cita «Datos operativos · Consulta autorizada según tu perfil» | `target/ui-informe-inventario.png` |
+| UI agente: pregunta de uso | OK - `gemini` con 4 citas documentales | `target/ui-agente-390.png` |
+| Responsive 390 px | OK - sin desborde horizontal | Smoke Playwright |
+| Consola del navegador | OK - 0 errores | Smoke Playwright |
+
+Hallazgo corregido: «in**venta**rio» activaba el área de ventas por coincidencia de subcadena; la detección de ventas usa ahora límite de palabra (`\bventas?\b`) y «informe de inventario» produce solo esa sección.
+
+Suite backend completa: 27 suites / 140 pruebas en 0 fallos. Capturas en `backend/target/ui-*.png` (no versionadas). Scripts de smoke en `backend/target/` (no versionados).
+
 ## 2026-12-08 - Smoke local UI del agente y resumen ejecutivo
 
 Entorno: backend local en `:8085` (PostgreSQL 18, Gemini configurado vía `.env`) y frontend dev en `:4300` con `apiBaseUrl` temporal a `:8085`. Esquema V1 reaplicado con `psql` (idempotente) para crear `password_reset_tokens`.

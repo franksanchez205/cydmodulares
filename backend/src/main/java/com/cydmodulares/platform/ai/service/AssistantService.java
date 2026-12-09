@@ -32,6 +32,11 @@ public class AssistantService {
             mantienes el hilo de la conversación y das respuestas completas, no telegráficas.
             Respondes sobre este proyecto: POS, inventario, ventas, factura, panel de correos,
             RBAC, arquitectura, documentación y datos operativos autorizados.
+            Cuando la pregunta sea de negocio (ventas, inventario, clientes o correos), actúa
+            como analista de negocio y entrega un informe independiente por consulta con
+            respuesta directa, KPIs, hallazgos, riesgos y acciones. En ese informe usa solo los
+            datos operativos entregados, respeta las reglas del POS y no mezcles documentación
+            técnica.
             Usa el historial de la conversación para entender seguimientos como "eso", "y ahora"
             o "el mismo cliente", y retoma el tema donde quedó.
             Cuando el usuario pida explícitamente una consulta web, puedes usar los resultados
@@ -67,6 +72,14 @@ public class AssistantService {
 
     private static final String CIERRE_CONVERSACION =
             "Si quieres, profundizo en un punto o revisamos otra área del sistema.";
+
+    private static final String INSTRUCCION_NEGOCIO = """
+            La pregunta es una consulta de negocio. Responde como analista de negocio con un
+            informe independiente para esta consulta: 1) respuesta directa, 2) KPIs con cifras,
+            3) hallazgos, 4) riesgos y 5) dos o tres acciones. Usa exclusivamente los datos de
+            negocio entregados y las reglas indicadas; no inventes cifras, no agregues correos,
+            teléfonos ni documentos de clientes y no cites documentación en este informe.
+            """;
 
     private final InMemoryVectorStore vectorStore;
     private final LlmClient llmClient;
@@ -118,10 +131,14 @@ public class AssistantService {
             web = webSearchClient.buscar(webSearchIntent.consulta(pregunta), 4);
         }
 
-        List<InMemoryVectorStore.ResultadoBusqueda> resultados = vectorStore.buscar(pregunta, 4).stream()
-                .filter(resultado -> resultado.score() >= 0.08)
-                .toList();
-        String contextoOperativo = operationalContext.contexto(perfil, pregunta);
+        OperationalContextService.InformeNegocio informe = operationalContext.informe(perfil, pregunta);
+        boolean consultaNegocio = informe != null && informe.aplica();
+        String contextoOperativo = consultaNegocio ? informe.texto() : "";
+        List<InMemoryVectorStore.ResultadoBusqueda> resultados = consultaNegocio
+                ? List.of()
+                : vectorStore.buscar(pregunta, 4).stream()
+                        .filter(resultado -> resultado.score() >= 0.08)
+                        .toList();
 
         List<SourceCitation> citas = citas(resultados, contextoOperativo, web);
         String respuesta;
@@ -129,22 +146,34 @@ public class AssistantService {
         boolean grounded = !citas.isEmpty();
 
         if (!llmClient.configurado()) {
-            respuesta = respuestaExtractiva(resultados, contextoOperativo, web, webSolicitada);
-            proveedor = web.isEmpty() ? "local-rag" : "local-rag+web";
-            grounded = !resultados.isEmpty() || !contextoOperativo.isBlank() || !web.isEmpty();
+            if (consultaNegocio && !contextoOperativo.isBlank()) {
+                respuesta = respuestaInforme(contextoOperativo, web, webSolicitada);
+                proveedor = web.isEmpty() ? "local-negocio" : "local-negocio+web";
+                grounded = true;
+            } else {
+                respuesta = respuestaExtractiva(resultados, contextoOperativo, web, webSolicitada);
+                proveedor = web.isEmpty() ? "local-rag" : "local-rag+web";
+                grounded = !resultados.isEmpty() || !contextoOperativo.isBlank() || !web.isEmpty();
+            }
         } else {
             try {
                 respuesta = llmClient.completar(
                         SISTEMA,
                         promptUsuario(pregunta, request.historial(), resultados,
-                                contextoOperativo, web, webSolicitada)
+                                contextoOperativo, web, webSolicitada, consultaNegocio)
                 );
                 proveedor = web.isEmpty() ? llmClient.proveedor() : llmClient.proveedor() + "+web";
             } catch (RuntimeException ex) {
                 log.warn("Fallo del proveedor LLM {}: {}", llmClient.proveedor(), ex.getMessage());
-                respuesta = respuestaExtractiva(resultados, contextoOperativo, web, webSolicitada);
-                proveedor = web.isEmpty() ? "local-rag" : "local-rag+web";
-                grounded = !resultados.isEmpty() || !contextoOperativo.isBlank() || !web.isEmpty();
+                if (consultaNegocio && !contextoOperativo.isBlank()) {
+                    respuesta = respuestaInforme(contextoOperativo, web, webSolicitada);
+                    proveedor = web.isEmpty() ? "local-negocio" : "local-negocio+web";
+                    grounded = true;
+                } else {
+                    respuesta = respuestaExtractiva(resultados, contextoOperativo, web, webSolicitada);
+                    proveedor = web.isEmpty() ? "local-rag" : "local-rag+web";
+                    grounded = !resultados.isEmpty() || !contextoOperativo.isBlank() || !web.isEmpty();
+                }
             }
         }
 
@@ -176,7 +205,8 @@ public class AssistantService {
             List<InMemoryVectorStore.ResultadoBusqueda> resultados,
             String contextoOperativo,
             List<WebResult> web,
-            boolean webSolicitada
+            boolean webSolicitada,
+            boolean consultaNegocio
     ) {
         StringBuilder prompt = new StringBuilder();
         if (historial != null && !historial.isEmpty()) {
@@ -187,16 +217,22 @@ public class AssistantService {
             prompt.append('\n');
         }
 
-        prompt.append("Contexto documental:\n");
-        int indice = 1;
-        for (InMemoryVectorStore.ResultadoBusqueda resultado : resultados) {
-            prompt.append('[').append(indice++).append("] ")
-                    .append(resultado.chunk().source()).append(" · ")
-                    .append(resultado.chunk().section()).append('\n')
-                    .append(resultado.chunk().text()).append("\n\n");
-        }
-        if (contextoOperativo != null && !contextoOperativo.isBlank()) {
-            prompt.append("Datos operativos autorizados:\n").append(contextoOperativo).append('\n');
+        if (consultaNegocio) {
+            prompt.append("Datos de negocio en vivo (solo lectura; usa exclusivamente estos datos):\n")
+                    .append(contextoOperativo).append("\n\n")
+                    .append(INSTRUCCION_NEGOCIO).append("\n\n");
+        } else {
+            prompt.append("Contexto documental:\n");
+            int indice = 1;
+            for (InMemoryVectorStore.ResultadoBusqueda resultado : resultados) {
+                prompt.append('[').append(indice++).append("] ")
+                        .append(resultado.chunk().source()).append(" · ")
+                        .append(resultado.chunk().section()).append('\n')
+                        .append(resultado.chunk().text()).append("\n\n");
+            }
+            if (contextoOperativo != null && !contextoOperativo.isBlank()) {
+                prompt.append("Datos operativos autorizados:\n").append(contextoOperativo).append('\n');
+            }
         }
 
         if (webSolicitada) {
@@ -217,6 +253,27 @@ public class AssistantService {
 
         prompt.append("Pregunta del usuario: ").append(pregunta);
         return prompt.toString();
+    }
+
+    private String respuestaInforme(String contexto, List<WebResult> web, boolean webSolicitada) {
+        StringBuilder respuesta = new StringBuilder();
+        respuesta.append("Revisé los datos en vivo y preparé este informe para tu consulta.\n\n")
+                .append(contexto.trim());
+        if (!web.isEmpty()) {
+            respuesta.append("\n\nResultados web (fuentes externas; conviene verificarlas):\n\n");
+            int indiceWeb = 1;
+            for (WebResult resultado : web) {
+                respuesta.append("[W").append(indiceWeb++).append("] ")
+                        .append(resultado.titulo()).append('\n')
+                        .append(resultado.url()).append('\n')
+                        .append(recortar(resultado.fragmento(), 700)).append("\n\n");
+            }
+        } else if (webSolicitada) {
+            respuesta.append("\n\nBusqué en la web y no encontré resultados para ese tema. ")
+                    .append("¿Quieres que lo intente con otras palabras?");
+        }
+        respuesta.append("\n\n").append(CIERRE_CONVERSACION);
+        return respuesta.toString().trim();
     }
 
     private String respuestaExtractiva(

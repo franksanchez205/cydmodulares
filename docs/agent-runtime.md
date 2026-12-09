@@ -37,6 +37,36 @@ Con `LLM_PROVIDER=local` la respuesta es extractiva (sin generación), pero se r
 en prosa y ofrece continuar la conversación; para el estilo conversacional completo
 se recomienda un proveedor generativo (`gemini`, `openai` o `anthropic`).
 
+### Informes de negocio
+
+Las preguntas operativas (ventas, inventario, clientes o correos) generan un informe
+independiente por consulta, no un bloque global reutilizado. `OperationalContextService`
+detecta el área y el período, limita los datos al perfil del usuario y redacta el
+informe con: respuesta directa, KPIs, hallazgos, riesgos y acciones sugeridas. En estas
+consultas no se recupera documentación técnica: la respuesta se basa solo en datos del
+POS y en sus reglas.
+
+- Áreas: ventas, inventario, clientes y correos. Una consulta puede abarcar varias áreas
+  («informe integral», «panorama del negocio»); si no se nombra un área pero se pide un
+  informe, se asume el alcance completo permitido.
+- Períodos: hoy, últimos 7 días, este mes, este año e histórico (por defecto).
+- Alcance por perfil: Admin ve todas las áreas; Especial, inventario y correos;
+  Vendedor, inventario y ventas. Si se pide un área no autorizada, el informe lo indica
+  y no mezcla datos ajenos.
+- Reglas del POS aplicadas en el informe: solo las ventas `CONFIRMADA` suman; se usan
+  `neto`, `impuesto` y `total` persistidos por venta; una anulación revierte stock y
+  unidades; `cliente.compras` cuenta unidades, no tickets; el margen por producto es
+  `(precioVenta − precioCompra) / precioCompra × 100`; stock bajo es 3 unidades o menos;
+  el método de pago se agrupa sin distinguir mayúsculas; en correos solo se exponen
+  estados y causas, nunca direcciones de destinatarios.
+- Con `LLM_PROVIDER=local` el informe se devuelve con proveedor `local-negocio`; si la
+  consulta incluye búsqueda web explícita, `local-negocio+web`. Con un proveedor
+  generativo el prompt pide el mismo informe de analista y prohíbe citar documentación.
+  Si el LLM falla, se devuelve el informe local en lugar de un error.
+
+Las preguntas de uso o procedimiento («cómo registro una venta», «dónde configuro el
+IVA») no generan informe de negocio y siguen respondiéndose con el RAG documental.
+
 `POST /api/agente/resumen-ejecutivo` recibe `{ "desde": "2026-11-01", "hasta": "2026-11-30" }`
 y devuelve `periodo`, `resumen`, `consolidado`, `analisis` y `proveedor`. Requiere un
 proveedor LLM configurado y al menos una venta `CONFIRMADA` en el rango.
@@ -59,7 +89,7 @@ Responde:
 
 | Variable | Valores | Efecto |
 |---|---|---|
-| `LLM_PROVIDER` | `local`, `gemini`, `openai`, `anthropic` | Sin proveedor externo, responde de forma extractiva con RAG. |
+| `LLM_PROVIDER` | `local`, `gemini`, `openai`, `anthropic` | Sin proveedor externo, responde con RAG extractivo y devuelve los informes de negocio con `local-negocio`. |
 | `LLM_API_KEY` | clave del proveedor | Habilita respuestas generadas por LLM. |
 | `LLM_MODEL` | modelo | Default por proveedor (`gpt-4o-mini`, `claude-3-5-sonnet-latest`). |
 | `LLM_BASE_URL` | URL | Permite proxies o gateways compatibles. |
@@ -88,10 +118,10 @@ nunca devuelve un error 500 al usuario por una caída del LLM.
 - `ResumenEjecutivoCrew` valida antes de llamar al LLM (totales = neto + impuesto, tasa
   por venta, ítems y precios) y después descarta salidas con correos o términos de
   credenciales. Anonimiza vendedores y no expone clientes individuales.
-- `OperationalContextService` entrega datos en vivo según perfil:
-  - Admin: productos, ventas, clientes y correos.
-  - Especial: productos y correos.
-  - Vendedor: productos y ventas.
+- `OperationalContextService` entrega el informe de negocio por consulta según perfil:
+  - Admin: ventas, inventario, clientes y correos.
+  - Especial: inventario y correos.
+  - Vendedor: inventario y ventas.
 - Cada consulta se guarda en `ai_query_logs` (pregunta, respuesta recortada,
   proveedor, citas, perfil, usuario y fecha).
 

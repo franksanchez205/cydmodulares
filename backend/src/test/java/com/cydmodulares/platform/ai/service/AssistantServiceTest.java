@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -52,6 +53,8 @@ class AssistantServiceTest {
             ReflectionTestUtils.setField(l, "id", 1L);
             return l;
         });
+        lenient().when(operationalContext.informe(anyString(), anyString()))
+                .thenReturn(new OperationalContextService.InformeNegocio(false, ""));
     }
 
     @Test
@@ -59,7 +62,6 @@ class AssistantServiceTest {
         when(domainGuard.bloqueado(anyString())).thenReturn(false);
         when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of(
                 new InMemoryVectorStore.ResultadoBusqueda(new DocumentChunk("README.md", "POS", "texto pos"), 0.9)));
-        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
         when(llmClient.configurado()).thenReturn(true);
         when(llmClient.proveedor()).thenReturn("openai");
         when(llmClient.completar(anyString(), anyString())).thenReturn("Respuesta [1]");
@@ -79,7 +81,6 @@ class AssistantServiceTest {
         when(domainGuard.bloqueado(anyString())).thenReturn(false);
         when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of(
                 new InMemoryVectorStore.ResultadoBusqueda(new DocumentChunk("README.md", "POS", "texto pos util"), 0.9)));
-        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
         when(llmClient.configurado()).thenReturn(true);
         when(llmClient.proveedor()).thenReturn("openai");
         when(llmClient.completar(anyString(), anyString())).thenThrow(new RuntimeException("boom"));
@@ -95,7 +96,6 @@ class AssistantServiceTest {
     void sinEvidenciaDevuelveMensajeClaro() {
         when(domainGuard.bloqueado(anyString())).thenReturn(false);
         when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of());
-        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
         when(llmClient.configurado()).thenReturn(false);
 
         ChatResponse r = service.responder(new ChatRequest("algo raro", List.of()), null);
@@ -114,7 +114,6 @@ class AssistantServiceTest {
         when(webSearchClient.configurado()).thenReturn(true);
         when(webSearchClient.buscar("tendencias muebles modulares", 4)).thenReturn(List.of(web));
         when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of());
-        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
         when(llmClient.configurado()).thenReturn(true);
         when(llmClient.proveedor()).thenReturn("openai");
         when(llmClient.completar(anyString(), anyString())).thenReturn("Según [W1], los muebles modulares...");
@@ -140,7 +139,6 @@ class AssistantServiceTest {
     void noConsultaWebSinIndicacionExplicita() {
         when(domainGuard.bloqueado(anyString())).thenReturn(false);
         when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of());
-        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
         when(llmClient.configurado()).thenReturn(false);
 
         ChatResponse r = service.responder(new ChatRequest("como funciona pos", List.of()), null);
@@ -178,7 +176,6 @@ class AssistantServiceTest {
     void incluyeElHistorialEnElPromptParaDarContinuidad() {
         when(domainGuard.bloqueado(anyString())).thenReturn(false);
         when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of());
-        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
         when(llmClient.configurado()).thenReturn(true);
         when(llmClient.proveedor()).thenReturn("openai");
         when(llmClient.completar(anyString(), anyString())).thenReturn("Suman 88393.20 en ingresos.");
@@ -206,7 +203,6 @@ class AssistantServiceTest {
         when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of(
                 new InMemoryVectorStore.ResultadoBusqueda(
                         new DocumentChunk("README.md", "POS", "texto pos util"), 0.9)));
-        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
         when(llmClient.configurado()).thenReturn(false);
 
         ChatResponse r = service.responder(new ChatRequest("como funciona pos", List.of()), null);
@@ -226,7 +222,6 @@ class AssistantServiceTest {
         when(webSearchClient.configurado()).thenReturn(true);
         when(webSearchClient.buscar(anyString(), anyInt())).thenReturn(List.of(web));
         when(vectorStore.buscar(anyString(), anyInt())).thenReturn(List.of());
-        when(operationalContext.contexto(anyString(), anyString())).thenReturn("");
         when(llmClient.configurado()).thenReturn(false);
 
         ChatResponse r = service.responder(
@@ -235,6 +230,79 @@ class AssistantServiceTest {
         assertThat(r.provider()).isEqualTo("local-rag+web");
         assertThat(r.grounded()).isTrue();
         assertThat(r.answer()).contains("Resultados web", "es.wikipedia.org");
+    }
+
+    @Test
+    void consultaDeNegocioDevuelveInformeLocalSinDocumentacion() {
+        when(domainGuard.bloqueado(anyString())).thenReturn(false);
+        when(operationalContext.informe(anyString(), anyString()))
+                .thenReturn(new OperationalContextService.InformeNegocio(true,
+                        "Informe de ventas\n- Ventas confirmadas: 6 de 7\n- Total: 88.393,20"));
+        when(llmClient.configurado()).thenReturn(false);
+
+        ChatResponse r = service.responder(
+                new ChatRequest("¿cuántas ventas hay?", List.of()),
+                new TestingAuthenticationToken("u", "p", "ROLE_ADMINISTRADOR"));
+
+        assertThat(r.provider()).isEqualTo("local-negocio");
+        assertThat(r.grounded()).isTrue();
+        assertThat(r.answer())
+                .contains("Informe de ventas")
+                .contains("88.393,20")
+                .doesNotContain("documentación del proyecto");
+        assertThat(r.citations()).anySatisfy(cita ->
+                assertThat(cita.source()).contains("Datos operativos"));
+        verify(vectorStore, never()).buscar(anyString(), anyInt());
+    }
+
+    @Test
+    void consultaDeNegocioPideInformeAlLlmSinContextoDocumental() {
+        when(domainGuard.bloqueado(anyString())).thenReturn(false);
+        when(operationalContext.informe(anyString(), anyString()))
+                .thenReturn(new OperationalContextService.InformeNegocio(true,
+                        "Informe de inventario\n- SKUs: 3\n- Stock bajo (≤3): SMK (1)"));
+        when(llmClient.configurado()).thenReturn(true);
+        when(llmClient.proveedor()).thenReturn("gemini");
+        when(llmClient.completar(anyString(), anyString())).thenReturn("Informe con KPIs");
+
+        ChatResponse r = service.responder(
+                new ChatRequest(
+                        "¿cómo va el inventario?",
+                        List.of(new ChatRequest.MensajeHistorial("user", "¿cuántos productos hay?"))),
+                new TestingAuthenticationToken("u", "p", "ROLE_ADMINISTRADOR"));
+
+        ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+        verify(llmClient).completar(anyString(), prompt.capture());
+        assertThat(prompt.getValue())
+                .contains("Datos de negocio en vivo")
+                .contains("Informe de inventario")
+                .contains("consulta de negocio")
+                .contains("no cites documentación")
+                .contains("Conversación previa")
+                .doesNotContain("Contexto documental:");
+        assertThat(r.provider()).isEqualTo("gemini");
+        verify(vectorStore, never()).buscar(anyString(), anyInt());
+    }
+
+    @Test
+    void siElLlmFallaElInformeDeNegocioSeResuelveLocalmente() {
+        when(domainGuard.bloqueado(anyString())).thenReturn(false);
+        when(operationalContext.informe(anyString(), anyString()))
+                .thenReturn(new OperationalContextService.InformeNegocio(true,
+                        "Informe de clientes\n- Clientes registrados: 2"));
+        when(llmClient.configurado()).thenReturn(true);
+        when(llmClient.proveedor()).thenReturn("openai");
+        when(llmClient.completar(anyString(), anyString())).thenThrow(new RuntimeException("boom"));
+
+        ChatResponse r = service.responder(
+                new ChatRequest("¿cuántos clientes tenemos?", List.of()),
+                new TestingAuthenticationToken("u", "p", "ROLE_ADMINISTRADOR"));
+
+        assertThat(r.provider()).isEqualTo("local-negocio");
+        assertThat(r.grounded()).isTrue();
+        assertThat(r.answer())
+                .contains("Informe de clientes")
+                .doesNotContain("documentación del proyecto");
     }
 }
 
